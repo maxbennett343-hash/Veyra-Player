@@ -121,7 +121,7 @@ public final class VideoActivity extends Activity {
         LinearLayout labels=style.vertical();labels.setPadding(style.dp(13),0,style.dp(6),0);
         TextView name=style.text(title,16,true);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         labels.addView(name);header.addView(labels,new LinearLayout.LayoutParams(0,-2,1));
-        FrameLayout options=icon(R.drawable.ic_settings,44,this::showVideoTools);
+        FrameLayout options=icon(R.drawable.ic_settings,44,this::showVideoTools);options.setBackground(style.flatRipple(20));
         options.setContentDescription("Настройки просмотра видео");header.addView(options);
         FrameLayout pip=icon(R.drawable.ic_pip,44,this::enterPip);pip.setContentDescription("Картинка в картинке");
         LinearLayout.LayoutParams pipParams=new LinearLayout.LayoutParams(style.dp(44),style.dp(44));
@@ -251,7 +251,7 @@ public final class VideoActivity extends Activity {
         FrameLayout forward10=icon(R.drawable.ic_forward10,48,()->seek(10000));
         forward10.setContentDescription("На 10 секунд вперёд");
         transport.addView(forward10,new LinearLayout.LayoutParams(style.dp(48),style.dp(48)));
-        playbackRow.addView(transport,new FrameLayout.LayoutParams(-2,style.dp(72),Gravity.CENTER));
+        playbackRow.addView(transport,new FrameLayout.LayoutParams(-2,style.dp(72),Gravity.START|Gravity.CENTER_VERTICAL));
         FrameLayout full=icon(R.drawable.ic_fullscreen,48,()->fullscreen(true,true));
         full.setContentDescription("Развернуть видео на весь экран");
         FrameLayout.LayoutParams fullLp=new FrameLayout.LayoutParams(style.dp(48),style.dp(48),Gravity.END|Gravity.CENTER_VERTICAL);

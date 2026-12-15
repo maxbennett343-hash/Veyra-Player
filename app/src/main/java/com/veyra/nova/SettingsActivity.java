@@ -23,7 +23,7 @@ public class SettingsActivity extends Activity {
         body=s.vertical();body.setPadding(s.dp(16),s.dp(6),s.dp(16),s.dp(30));scroll.addView(body);
 
         LinearLayout header=s.horizontal();header.setPadding(s.dp(16),s.dp(8),s.dp(16),s.dp(8));
-        FrameLayout back=s.iconCircle(R.drawable.ic_back,52,false);back.setContentDescription("Назад");back.setOnClickListener(v->finish());header.addView(back);
+        FrameLayout back=s.iconCircle(R.drawable.ic_back,52,false);back.setBackground(s.flatRipple(22));back.setContentDescription("Назад");back.setOnClickListener(v->finish());header.addView(back);
         LinearLayout titleBox=s.vertical();titleBox.setPadding(s.dp(14),0,0,0);
         titleBox.addView(s.text("Настройки",26,true));
         titleBox.addView(s.muted("Veyra Player",12));

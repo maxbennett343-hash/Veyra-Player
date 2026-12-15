@@ -26,7 +26,7 @@ import java.util.Locale;
 public final class PlayerActivity extends Activity {
     private Style s;
     private Prefs prefs;
-    private TextView track,artist,play,elapsed,remaining,repeatStatus,shuffleStatus,speed,sleep;
+    private TextView track,artist,play,elapsed,remaining,repeatStatus,shuffleStatus,speed,sleep,shuffleLabel,repeatLabel;
     private ImageView art,favoriteIcon;
     private FrameLayout favoriteButton;
     private SeekBar seek;
@@ -158,22 +158,33 @@ public final class PlayerActivity extends Activity {
         content.addView(controls,s.wide(16));
 
         LinearLayout modes=s.horizontal();modes.setGravity(Gravity.CENTER);
-        FrameLayout shuffle=control(modes,R.drawable.ic_shuffle,52,false,"Перемешивание",()->{
-            PlaybackService.shuffle=!PlaybackService.shuffle;prefs.flag("shuffle",PlaybackService.shuffle);update();
-        });
-        speed=tool(modes,R.drawable.ic_speed,"1.00×",this::pickSpeed);
-        sleep=tool(modes,R.drawable.ic_timer,"Таймер",this::pickSleep);
-        tool(modes,R.drawable.ic_queue,"Очередь",this::showQueue);
-        FrameLayout repeating=control(modes,R.drawable.ic_repeat,52,false,"Режим повтора",()->{
-            PlaybackService.repeat=(PlaybackService.repeat+1)%3;prefs.putNumber("repeat",PlaybackService.repeat);update();
-        });
+        FrameLayout shuffle=s.iconCircle(R.drawable.ic_shuffle,48,false);
+        shuffleLabel=s.text("Перемешивание",13,true);shuffleLabel.setMaxLines(2);
+        modeChip(modes,shuffle,shuffleLabel,()->{PlaybackService.shuffle=!PlaybackService.shuffle;prefs.flag("shuffle",PlaybackService.shuffle);update();});
+        FrameLayout repeating=s.iconCircle(R.drawable.ic_repeat,48,false);
+        repeatLabel=s.text("Повтор выключен",13,true);repeatLabel.setMaxLines(2);
+        modeChip(modes,repeating,repeatLabel,()->{PlaybackService.repeat=(PlaybackService.repeat+1)%3;prefs.putNumber("repeat",PlaybackService.repeat);update();});
         shuffleStatus=s.muted("",0);shuffleStatus.setTag(shuffle);
         repeatStatus=s.muted("",0);repeatStatus.setTag(repeating);
-        content.addView(modes,s.wide(10));
+        content.addView(modes,s.wide(9));
+        LinearLayout tools=s.horizontal();tools.setGravity(Gravity.CENTER);
+        speed=tool(tools,R.drawable.ic_speed,"1.00×",this::pickSpeed);
+        sleep=tool(tools,R.drawable.ic_timer,"Таймер",this::pickSleep);
+        tool(tools,R.drawable.ic_queue,"Очередь",this::showQueue);
+        content.addView(tools,s.wide(10));
 
         s.insets(scroll);setContentView(s.screen(scroll));s.appear(content);update();
     }
 
+    private void modeChip(LinearLayout row,FrameLayout icon,TextView label,Runnable click){
+        LinearLayout box=s.horizontal();box.setMinimumHeight(s.dp(56));box.setPadding(s.dp(3),0,s.dp(6),0);
+        box.setBackground(s.touch(s.shape(s.card,17)));
+        icon.setBackground(s.flatRipple(18));icon.setContentDescription(label.getText());
+        icon.setOnClickListener(v->click.run());box.addView(icon,new LinearLayout.LayoutParams(s.dp(48),s.dp(48)));
+        label.setEllipsize(TextUtils.TruncateAt.END);box.addView(label,new LinearLayout.LayoutParams(0,-2,1));
+        box.setOnClickListener(v->click.run());s.pressMotion(box);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.leftMargin=s.dp(3);lp.rightMargin=s.dp(3);row.addView(box,lp);
+    }
     private TextView tool(LinearLayout row,int icon,String label,Runnable click){
         LinearLayout box=s.vertical();box.setGravity(Gravity.CENTER);box.setPadding(0,s.dp(8),0,s.dp(8));
         box.setBackground(s.flatRipple(18));box.setFocusable(true);box.setOnClickListener(v->click.run());s.pressMotion(box);
@@ -209,10 +220,13 @@ public final class PlayerActivity extends Activity {
         }
         FrameLayout shuffleControl=(FrameLayout)shuffleStatus.getTag();
         tintControl(shuffleControl,PlaybackService.shuffle);shuffleControl.setSelected(PlaybackService.shuffle);
+        Style.label(shuffleLabel,PlaybackService.shuffle?"Случайный порядок":"По порядку");shuffleLabel.setTextColor(PlaybackService.shuffle?s.accent:s.sub);
+        shuffleControl.setContentDescription(PlaybackService.shuffle?"Перемешивание включено":"Перемешивание выключено");
         FrameLayout repeatControl=(FrameLayout)repeatStatus.getTag();
         tintControl(repeatControl,PlaybackService.repeat!=0);repeatControl.setSelected(PlaybackService.repeat!=0);
         Style.icon((ImageView)repeatControl.getChildAt(0),PlaybackService.repeat==2?R.drawable.ic_repeat_one:R.drawable.ic_repeat);
-        repeatControl.setContentDescription(PlaybackService.repeat==2?"Повтор одного трека":PlaybackService.repeat==1?"Повтор очереди":"Повтор выключен");
+        String repeatText=PlaybackService.repeat==2?"Повтор трека":PlaybackService.repeat==1?"Повтор очереди":"Без повтора";
+        repeatControl.setContentDescription(repeatText);Style.label(repeatLabel,repeatText);repeatLabel.setTextColor(PlaybackService.repeat!=0?s.accent:s.sub);
         if(wave!=null)wave.setPlaying(PlaybackService.playing);
         if(fullSpectrum!=null)fullSpectrum.setPlaying(PlaybackService.playing);
         if(motion!=null)motion.setPlaying(PlaybackService.playing);

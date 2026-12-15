@@ -17,33 +17,46 @@ public class SettingsActivity extends Activity {
     private void render(){
         final int previousY=currentScroll==null?0:currentScroll.getScrollY();
         s=new Style(this);s.window(this);
+        LinearLayout shell=s.vertical();
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);scroll.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        body=s.vertical();body.setPadding(s.dp(18),s.dp(12),s.dp(18),s.dp(35));scroll.addView(body);
+        body=s.vertical();body.setPadding(s.dp(16),s.dp(6),s.dp(16),s.dp(30));scroll.addView(body);
 
-        LinearLayout header=s.horizontal();
-        FrameLayout back=s.iconCircle(R.drawable.ic_back,44,false);back.setContentDescription("Назад");back.setOnClickListener(v->finish());header.addView(back);
+        LinearLayout header=s.horizontal();header.setPadding(s.dp(16),s.dp(8),s.dp(16),s.dp(8));
+        FrameLayout back=s.iconCircle(R.drawable.ic_back,52,false);back.setContentDescription("Назад");back.setOnClickListener(v->finish());header.addView(back);
         LinearLayout titleBox=s.vertical();titleBox.setPadding(s.dp(14),0,0,0);
-        titleBox.addView(s.text("Настройки",25,true));
+        titleBox.addView(s.text("Настройки",26,true));
+        titleBox.addView(s.muted("Veyra Player",12));
         header.addView(titleBox,new LinearLayout.LayoutParams(0,-2,1));
-        body.addView(header,s.wide(17));
+        shell.addView(header,s.wide(0));
 
+        // Keep category navigation visible while scrolling through settings.
         LinearLayout tabs=s.horizontal();
+        tabs.setPadding(s.dp(8),s.dp(4),s.dp(8),s.dp(4));
+        tabs.setBackground(s.shape(s.card,20));
         String[] sections={"Вид","Плеер","Файлы","О Veyra"};
+        int[] icons={R.drawable.ic_settings,R.drawable.ic_music,R.drawable.ic_playlist,R.drawable.ic_more};
         for(int i=0;i<sections.length;i++){
             final int target=i;
-            TextView tab=s.pill(sections[i],i!=page);
-            s.applyFont(tab,12,true);tab.setSingleLine(true);
-            tab.setGravity(Gravity.CENTER);
-            tab.setPadding(s.dp(4),s.dp(12),s.dp(4),s.dp(12));
-            tab.setContentDescription("Настройки: "+sections[i]);
-            if(i!=page)tab.setTextColor(s.sub);
+            boolean selected=i==page;
+            LinearLayout tab=s.vertical();tab.setGravity(Gravity.CENTER);
+            tab.setMinimumHeight(s.dp(68));
+            tab.setBackground(s.touch(selected?s.solid(s.accent,16):s.shape(android.graphics.Color.TRANSPARENT,16)));
+            ImageView glyph=new ImageView(this);glyph.setImageResource(icons[i]);
+            glyph.setColorFilter(selected?s.onAccent:s.sub);
+            tab.addView(glyph,new LinearLayout.LayoutParams(s.dp(28),s.dp(28)));
+            TextView label=s.text(sections[i],11,true);label.setGravity(Gravity.CENTER);
+            label.setTextColor(selected?s.onAccent:s.sub);
+            label.setMaxLines(1);tab.addView(label,s.wide(0));
+            tab.setContentDescription("Настройки: "+sections[i]);tab.setSelected(selected);
+            tab.setFocusable(true);s.pressMotion(tab);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);
-            if(i>0)lp.leftMargin=s.dp(6);
-            tabs.addView(tab,lp);
-            tab.setOnClickListener(v->{page=target;pref.putNumber("settings_page",target);currentScroll=null;render();});
+            if(i>0)lp.leftMargin=s.dp(4);tabs.addView(tab,lp);
+            tab.setOnClickListener(v->{if(page!=target){page=target;pref.putNumber("settings_page",target);currentScroll=null;render();}});
         }
-        body.addView(tabs,s.wide(8));
+        LinearLayout.LayoutParams tabsLp=new LinearLayout.LayoutParams(-1,-2);
+        tabsLp.setMargins(s.dp(16),s.dp(4),s.dp(16),s.dp(8));shell.addView(tabs,tabsLp);
+        shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
 
         if(page==0){
             heading("Тема интерфейса");
@@ -54,7 +67,8 @@ public class SettingsActivity extends Activity {
             fontSelector();
             heading("Стекло и прозрачность");
             glassSelector();
-            heading("Обложка без изображения");
+            heading("Обложки по умолчанию");
+            explanatory("Выбери оформление для треков без встроенной обложки. Оригинальные обложки песен сохраняются.");
 
             coverSelector();
             heading("Движение");
@@ -90,7 +104,7 @@ public class SettingsActivity extends Activity {
 
             heading("Звук и эффекты");
             soundQualityChoice();
-            explanatory("По умолчанию установлен высокий уровень качества звука. Он добавляет мягкую обработку даже без ручного эквалайзера.");
+            explanatory("По умолчанию установлен высокий уровень качества звука. Это профиль аудиоэффектов, а не повышение исходного битрейта.");
             toggle("Системный эквалайзер","Доступен при поддержке аудиоэффектов устройством", "eq_enabled",false,false);
             equalizerChoice();
         }else if(page==2){
@@ -119,7 +133,7 @@ public class SettingsActivity extends Activity {
                 .setPositiveButton("Вернуть",(d,w)->{pref.resetHidden();render();}).show());
             body.addView(restore,s.wide(10));
         }else{
-            heading("Veyra Player 3.3");
+            heading("Veyra Player 3.6 Beta");
             LinearLayout about=s.panel(20);
             about.addView(s.text("Veyra Player",22,true),s.wide(5));
             about.addView(s.muted("Только локальные файлы. Без рекламы, подписок и аналитики.",14));
@@ -148,8 +162,9 @@ public class SettingsActivity extends Activity {
             body.addView(reset,s.wide(11));
         }
         currentScroll=scroll;
-        s.insets(scroll);setContentView(s.screen(scroll));
-        scroll.post(()->scroll.scrollTo(0,previousY));s.appear(body);
+        s.insets(shell);setContentView(s.screen(shell));
+        scroll.post(()->scroll.scrollTo(0,previousY));
+        if(previousY==0)s.appear(body);
     }
     private void fontSelector(){
         final String[] names={"Стандартный","Средний","Компактный","Лёгкий","С засечками","Моноширинный"};
@@ -222,42 +237,52 @@ public class SettingsActivity extends Activity {
             R.drawable.cover_clean_nebula,R.drawable.cover_clean_prism,R.drawable.cover_clean_stellar,R.drawable.cover_clean_aurora};
         final String[] labels={"Glow","Noir","Rose","Nebula","Prism","Stellar","Aurora"};
         int selected=pref.number("cover_style",0);
-        HorizontalScrollView sc=new HorizontalScrollView(this);
-        sc.setHorizontalScrollBarEnabled(false);
-        LinearLayout row=s.horizontal();
-        for(int i=0;i<covers.length;i++){
-            final int index=i;
-            LinearLayout column=s.vertical();column.setGravity(Gravity.CENTER);
-            column.setPadding(s.dp(5),s.dp(5),s.dp(5),s.dp(8));
-            column.setBackground(s.touch(s.shape(index==selected?s.raised:s.card,15)));
-            ImageView thumb=new ImageView(this);thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            thumb.setImageResource(covers[i]);thumb.setBackground(s.shape(s.raised,12));thumb.setClipToOutline(true);
-            column.addView(thumb,new LinearLayout.LayoutParams(s.dp(102),s.dp(100)));
-            TextView label=s.muted((index==selected?"✓  ":"")+labels[i],12);label.setGravity(Gravity.CENTER);
-            if(index==selected)label.setTextColor(s.accent);
-            label.setPadding(0,s.dp(7),0,0);column.addView(label);
-            column.setContentDescription("Обложка "+labels[i]);
-            column.setOnClickListener(v->{pref.putNumber("cover_style",index);render();});
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(s.dp(112),-2);
-            lp.rightMargin=s.dp(9);row.addView(column,lp);
+        int width=getResources().getConfiguration().screenWidthDp;
+        int columns=width>=560?4:width>=340?3:2;
+        int edge=Math.max(68,Math.min(140,(width-32-8*(columns-1))/columns-12));
+        for(int start=0;start<covers.length;start+=columns){
+            LinearLayout row=s.horizontal();row.setGravity(Gravity.TOP);
+            for(int col=0;col<columns;col++){
+                int i=start+col;
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);
+                if(col>0)lp.leftMargin=s.dp(8);
+                if(i>=covers.length){row.addView(new View(this),lp);continue;}
+                final int index=i;
+                LinearLayout column=s.vertical();column.setGravity(Gravity.CENTER);
+                column.setPadding(s.dp(5),s.dp(5),s.dp(5),s.dp(9));
+                android.graphics.drawable.GradientDrawable border=s.shape(index==selected?s.raised:s.card,16);
+                border.setStroke(s.dp(index==selected?2:1),index==selected?s.accent:s.border);
+                column.setBackground(s.touch(border));
+                ImageView thumb=new ImageView(this);thumb.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                thumb.setImageResource(covers[i]);thumb.setBackground(s.shape(s.raised,12));thumb.setClipToOutline(true);
+                column.addView(thumb,new LinearLayout.LayoutParams(s.dp(edge),s.dp(edge)));
+                TextView label=s.text((index==selected?"✓ ":"")+labels[i],12,true);
+                label.setGravity(Gravity.CENTER);label.setMaxLines(1);
+                label.setTextColor(index==selected?s.accent:s.text);
+                label.setPadding(0,s.dp(8),0,0);column.addView(label);
+                column.setContentDescription("Обложка "+labels[i]);column.setSelected(index==selected);
+                column.setFocusable(true);s.pressMotion(column);
+                column.setOnClickListener(v->{pref.putNumber("cover_style",index);render();});
+                row.addView(column,lp);
+            }
+            body.addView(row,s.wide(8));
         }
-        sc.addView(row);body.addView(sc,s.wide(12));
     }
     private void explanatory(String message){
         TextView t=s.muted(message,13);t.setPadding(s.dp(6),s.dp(4),s.dp(6),s.dp(12));body.addView(t);
     }
-    private void heading(String h){TextView t=s.text(h,18,true);t.setPadding(0,s.dp(18),0,s.dp(10));body.addView(t);}
+    private void heading(String h){TextView t=s.text(h,15,true);t.setTextColor(s.accent);t.setPadding(s.dp(4),s.dp(20),0,s.dp(10));body.addView(t);}
     private void toggle(String label,String desc,String key,boolean initial,boolean redraw){
-        LinearLayout row=s.horizontal();row.setPadding(s.dp(15),s.dp(14),s.dp(12),s.dp(14));
-        row.setBackground(s.touch(s.outlined(s.card,15)));
-        LinearLayout names=s.vertical();names.addView(s.text(label,15,true));names.addView(s.muted(desc,12));
+        LinearLayout row=s.horizontal();row.setPadding(s.dp(14),s.dp(10),s.dp(12),s.dp(10));
+        row.setMinimumHeight(s.dp(72));row.setBackground(s.touch(s.shape(s.card,18)));
+        LinearLayout names=s.vertical();names.addView(s.text(label,16,true),s.wide(4));names.addView(s.muted(desc,13));
         row.addView(names,new LinearLayout.LayoutParams(0,-2,1));
         Switch sw=new Switch(this);sw.setChecked(pref.bool(key,initial));sw.setContentDescription(label);s.tint(sw);
         sw.setOnCheckedChangeListener((b,on)->{pref.flag(key,on);
             if("eq_enabled".equals(key)&&!PlaybackService.currentUri.isEmpty())PlaybackService.send(this,PlaybackService.EFFECTS);
             if("video_repeat".equals(key))VideoPlaybackService.updateRepeat(on);
             if(redraw)recreate();});row.addView(sw);
-        row.setOnClickListener(v->sw.setChecked(!sw.isChecked()));
+        row.setOnClickListener(v->sw.setChecked(!sw.isChecked()));s.pressMotion(row);
         body.addView(row,s.wide(8));
     }
     private void themeSelector(){
@@ -291,7 +316,7 @@ public class SettingsActivity extends Activity {
     }
     private void soundQualityChoice(){
         final String[] options={"Экономичный","Сбалансированный","Высокий","Максимальный"};
-        final String[] descriptions={"Минимальная обработка и экономия ресурсов","Лёгкая обработка без заметного окраса","Рекомендуется по умолчанию: более насыщенный и чистый звук","Самая выраженная обработка с усилением баса"};
+        final String[] descriptions={"Минимальная обработка и экономия ресурсов","Лёгкая обработка без заметного окраса","По умолчанию: умеренная обработка аудиосигнала","Самая выраженная обработка с усилением баса"};
         int current=pref.soundQuality();
         TextView b=s.action("Качество звука: "+options[current]+"  ›");
         b.setOnClickListener(v->new VeyraDialog.Builder(this).setTitle("Качество звука")

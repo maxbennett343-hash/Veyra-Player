@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
         root=s.vertical();root.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         LinearLayout header=s.horizontal();header.setPadding(s.dp(18),s.dp(12),s.dp(18),s.dp(8));
         // Clean app bar: the launcher icon and version slogan do not belong on every screen.
-        TextView libraryLabel=s.text("Veyra",23,true);
+        TextView libraryLabel=s.text("Veyra",28,true);
         libraryLabel.setLetterSpacing(.015f);
         libraryLabel.setTextColor(s.accent);
         header.addView(libraryLabel,new LinearLayout.LayoutParams(0,-2,1));
@@ -75,18 +75,18 @@ public class MainActivity extends Activity {
         center=new FrameLayout(this);
         root.addView(center,new LinearLayout.LayoutParams(-1,0,1));
         buildHome();buildLibrary();buildPlaylists();
-        mini=s.horizontal();mini.setPadding(s.dp(10),s.dp(8),s.dp(9),s.dp(8));
-        mini.setBackground(s.touch(s.shape(s.raised,22)));
+        mini=s.horizontal();mini.setPadding(s.dp(10),s.dp(10),s.dp(8),s.dp(10));
+        mini.setBackground(s.touch(s.outlined(s.raised,20)));
         miniCover=new ImageView(this);miniCover.setImageResource(Artwork.fallbackResource(this));
         miniCover.setBackground(s.shape(s.card,12));miniCover.setClipToOutline(true);
         miniCover.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        mini.addView(miniCover,new LinearLayout.LayoutParams(s.dp(42),s.dp(42)));
+        mini.addView(miniCover,new LinearLayout.LayoutParams(s.dp(54),s.dp(54)));
         LinearLayout miniLabels=s.vertical();
-        miniTitle=s.text("Сейчас играет",13,true);miniTitle.setSingleLine(true);miniTitle.setEllipsize(TextUtils.TruncateAt.END);
-        miniArtist=s.muted("",11);miniArtist.setSingleLine(true);miniArtist.setEllipsize(TextUtils.TruncateAt.END);
+        miniTitle=s.text("Сейчас играет",15,true);miniTitle.setSingleLine(true);miniTitle.setEllipsize(TextUtils.TruncateAt.END);
+        miniArtist=s.muted("",12);miniArtist.setSingleLine(true);miniArtist.setEllipsize(TextUtils.TruncateAt.END);
         miniLabels.addView(miniTitle);miniLabels.addView(miniArtist);
         LinearLayout.LayoutParams mt=new LinearLayout.LayoutParams(0,-2,1);mt.leftMargin=s.dp(11);mini.addView(miniLabels,mt);
-        FrameLayout miniControl=s.iconCircle(R.drawable.ic_play,48,true);
+        FrameLayout miniControl=s.iconCircle(R.drawable.ic_play,56,true);
         miniToggleIcon=(ImageView)miniControl.getChildAt(0);
         miniControl.setContentDescription("Пауза или воспроизведение");
         miniControl.setOnClickListener(v->PlaybackService.send(this,PlaybackService.TOGGLE));mini.addView(miniControl);
@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(-1,-2);
         mp.setMargins(s.dp(14),0,s.dp(14),s.dp(10));root.addView(miniIsland,mp);
         LinearLayout bottom=s.horizontal();bottom.setPadding(s.dp(4),s.dp(4),s.dp(4),s.dp(4));
-        bottom.setBackground(s.shape(s.card,25));bottom.setElevation(0);navBar=bottom;
+        bottom.setBackground(s.outlined(s.card,21));bottom.setElevation(0);navBar=bottom;
         nav(bottom,R.drawable.ic_home,"Главная","home");nav(bottom,R.drawable.ic_music,"Музыка","music");
         nav(bottom,R.drawable.ic_video,"Видео","video");nav(bottom,R.drawable.ic_heart,"Избранное","favorites");
         nav(bottom,R.drawable.ic_playlist,"Списки","playlists");
@@ -124,14 +124,14 @@ public class MainActivity extends Activity {
         ImageView glyph=new ImageView(this);
         glyph.setImageResource(drawable);
         glyph.setColorFilter(active?s.accent:s.sub);
-        indicator.addView(glyph,new FrameLayout.LayoutParams(s.dp(23),s.dp(23),Gravity.CENTER));
-        cell.addView(indicator,new LinearLayout.LayoutParams(s.dp(48),s.dp(30)));
+        indicator.addView(glyph,new FrameLayout.LayoutParams(s.dp(28),s.dp(28),Gravity.CENTER));
+        cell.addView(indicator,new LinearLayout.LayoutParams(s.dp(54),s.dp(36)));
         TextView caption=s.text(label,11,active);caption.setGravity(Gravity.CENTER);
         caption.setTextColor(active?s.accent:s.sub);
         LinearLayout.LayoutParams textLp=new LinearLayout.LayoutParams(-1,-2);
         textLp.topMargin=s.dp(4);cell.addView(caption,textLp);
         cell.setPadding(0,s.dp(5),0,s.dp(5));
-        cell.setMinimumHeight(s.dp(58));cell.setContentDescription(label);cell.setFocusable(true);cell.setSelected(active);
+        cell.setMinimumHeight(s.dp(68));cell.setContentDescription(label);cell.setFocusable(true);cell.setSelected(active);
         cell.setOnClickListener(v->switchSection(name));s.pressMotion(cell);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);
         bottom.addView(cell,lp);
@@ -174,36 +174,27 @@ public class MainActivity extends Activity {
     private void drawHome(){
         if(homePanel==null)return;homePanel.removeAllViews();
         String savedAudio=pref.string("last_audio_id","");
-        FrameLayout feature=new FrameLayout(this);feature.setClipToOutline(true);
-        feature.setBackground(s.shape(s.card,24));
+        TextView title=s.text("Медиатека",28,true);homePanel.addView(title,s.wide(4));
+        homePanel.addView(s.muted("Музыка и видео на устройстве",14),s.wide(16));
+        LinearLayout feature=s.horizontal();feature.setPadding(s.dp(12),s.dp(12),s.dp(12),s.dp(12));
+        feature.setBackground(s.touch(s.outlined(s.raised,22)));
         ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setImageResource(R.drawable.featured_wave);
-        // Replace generic artwork with the last played file's cover when available.
+        image.setImageResource(Artwork.fallbackResource(this));image.setBackground(s.shape(s.card,16));image.setClipToOutline(true);
         if(!savedAudio.isEmpty())for(MediaItem recent:all){
-            if(!recent.video && recent.id().equals(savedAudio)){
-                Artwork.set(this,recent,image);
-                break;
-            }
+            if(!recent.video&&recent.id().equals(savedAudio)){Artwork.set(this,recent,image,256);break;}
         }
-        feature.addView(image,new FrameLayout.LayoutParams(-1,-1));
-        View scrim=new View(this);
-        scrim.setBackground(new android.graphics.drawable.GradientDrawable(
-            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-            new int[]{0xE9091021,0x990A1020,0x330D1325}));
-        feature.addView(scrim,new FrameLayout.LayoutParams(-1,-1));
-        LinearLayout copy=s.vertical();copy.setGravity(Gravity.BOTTOM);
-        copy.setPadding(s.dp(20),s.dp(19),s.dp(18),s.dp(18));
-        TextView eyebrow=s.text(savedAudio.isEmpty()?"МЕДИАТЕКА":"ПРОДОЛЖИТЬ",11,true);eyebrow.setTextColor(0xFFAFD8FF);
-        eyebrow.setLetterSpacing(.12f);copy.addView(eyebrow,s.wide(8));
-        TextView headline=s.text(savedAudio.isEmpty()?"Музыка и видео":pref.string("last_audio_title","Последняя композиция"),20,true);
-        headline.setMaxLines(2);headline.setEllipsize(TextUtils.TruncateAt.END);headline.setTextColor(android.graphics.Color.WHITE);copy.addView(headline,s.wide(11));
-        TextView sub=s.text(savedAudio.isEmpty()?"Открыть музыку":MediaItem.clock(pref.number("last_audio_pos",0))+"  ·  Продолжить",12,false);
-        sub.setSingleLine(true);sub.setEllipsize(TextUtils.TruncateAt.END);
-        sub.setTextColor(0xFFE0E9FF);copy.addView(sub);
-        feature.addView(copy,new FrameLayout.LayoutParams(-1,-1));
-        feature.setOnClickListener(v->{if(savedAudio.isEmpty())switchSection("music");else continueAudio();});
-        LinearLayout.LayoutParams heroLp=new LinearLayout.LayoutParams(-1,s.dp(146));heroLp.bottomMargin=s.dp(16);
-        homePanel.addView(feature,heroLp);
+        feature.addView(image,new LinearLayout.LayoutParams(s.dp(76),s.dp(76)));
+        LinearLayout copy=s.vertical();copy.setPadding(s.dp(12),0,s.dp(8),0);
+        copy.addView(s.muted(savedAudio.isEmpty()?"ЛОКАЛЬНАЯ МУЗЫКА":"ПРОДОЛЖИТЬ",11),s.wide(4));
+        TextView headline=s.text(savedAudio.isEmpty()?"Твоя музыка":pref.string("last_audio_title","Последняя композиция"),17,true);
+        headline.setMaxLines(2);headline.setEllipsize(TextUtils.TruncateAt.END);copy.addView(headline,s.wide(3));
+        TextView sub=s.muted(savedAudio.isEmpty()?"Открыть медиатеку":MediaItem.clock(pref.number("last_audio_pos",0)),12);
+        copy.addView(sub);feature.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
+        FrameLayout launch=s.iconCircle(R.drawable.ic_play,52,true);
+        launch.setContentDescription(savedAudio.isEmpty()?"Открыть музыку":"Продолжить воспроизведение");
+        View.OnClickListener resume=v->{if(savedAudio.isEmpty())switchSection("music");else continueAudio();};
+        launch.setOnClickListener(resume);feature.setOnClickListener(resume);feature.addView(launch);
+        homePanel.addView(feature,s.wide(18));
 
         // Resume the exact last video instead of forcing users to hunt for it in the library.
         String lastVideo=pref.string("last_video_id","");
@@ -319,8 +310,10 @@ public class MainActivity extends Activity {
         libraryTitle=s.text("Медиатека",22,true);
         libraryPanel.addView(libraryTitle,s.wide(10));
         EditText input=new EditText(this);input.setSingleLine(true);s.applyFont(input,15,false);input.setTextColor(s.text);input.setHintTextColor(s.sub);
-        input.setHint("Поиск");input.setText(search);librarySearchInput=input;
-        input.setBackground(s.outlined(s.card,15));input.setPadding(s.dp(16),s.dp(11),s.dp(12),s.dp(11));
+        input.setHint("Поиск по медиатеке");input.setText(search);librarySearchInput=input;
+        input.setBackground(s.outlined(s.raised,20));input.setMinHeight(s.dp(54));input.setCompoundDrawablePadding(s.dp(10));
+        android.graphics.drawable.Drawable searchIcon=getDrawable(R.drawable.ic_search);
+        if(searchIcon!=null){searchIcon=searchIcon.mutate();searchIcon.setTint(s.sub);searchIcon.setBounds(0,0,s.dp(26),s.dp(26));input.setCompoundDrawables(searchIcon,null,null,null);}input.setPadding(s.dp(16),s.dp(11),s.dp(12),s.dp(11));
         input.addTextChangedListener(new TextWatcher(){
             @Override public void beforeTextChanged(CharSequence v,int a,int c,int f){}
             @Override public void onTextChanged(CharSequence v,int st,int before,int count){search=v.toString().toLowerCase(Locale.ROOT);filter();}
@@ -558,11 +551,11 @@ public class MainActivity extends Activity {
                 holder=new Holder();
                 cell=new FrameLayout(MainActivity.this);
                 // Gap is outside the card; transparent spacing replaces gray lines.
-                cell.setPadding(0,0,0,s.dp(9));
+                cell.setPadding(0,0,0,s.dp(2));
                 holder.row=s.horizontal();
-                holder.row.setMinimumHeight(s.dp(76));
+                holder.row.setMinimumHeight(s.dp(72));
                 holder.row.setPadding(s.dp(10),s.dp(9),s.dp(10),s.dp(9));
-                holder.row.setBackground(s.touch(s.shape(s.card,17)));
+                holder.row.setBackground(s.touch(s.shape(android.graphics.Color.TRANSPARENT,12)));
                 cell.addView(holder.row,new FrameLayout.LayoutParams(-1,-2));
                 holder.art=new ImageView(MainActivity.this);
                 holder.art.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -576,18 +569,21 @@ public class MainActivity extends Activity {
                 holder.labels.addView(holder.title);holder.labels.addView(holder.details);
                 holder.row.addView(holder.labels,new LinearLayout.LayoutParams(0,-2,1));
                 holder.heart=new ImageView(MainActivity.this);holder.heart.setImageResource(R.drawable.ic_heart_filled);holder.heart.setColorFilter(s.accent);
-                LinearLayout.LayoutParams heartLp=new LinearLayout.LayoutParams(s.dp(18),s.dp(18));
+                LinearLayout.LayoutParams heartLp=new LinearLayout.LayoutParams(s.dp(24),s.dp(24));
                 heartLp.leftMargin=s.dp(8);heartLp.rightMargin=s.dp(6);heartLp.gravity=android.view.Gravity.CENTER_VERTICAL;
                 holder.row.addView(holder.heart,heartLp);
-                holder.more=s.iconCircle(R.drawable.ic_more,48,false);
+                holder.more=s.iconCircle(R.drawable.ic_more,48,false);holder.more.setBackground(s.touch(s.shape(android.graphics.Color.TRANSPARENT,14)));
                 holder.row.addView(holder.more);
                 cell.setTag(holder);
             }
             MediaItem m=getItem(pos);
             Artwork.set(MainActivity.this,m,holder.art,160);
-            holder.title.setText(m.title);
+            Style.label(holder.title,m.title);
+            boolean current=m.id().equals(PlaybackService.currentUri);
+            holder.title.setTextColor(current?s.accent:s.text);
+            holder.row.setBackground(s.touch(s.shape(current?s.raised:android.graphics.Color.TRANSPARENT,14)));
             holder.heart.setVisibility(pref.favorite(m)?View.VISIBLE:View.GONE);
-            holder.details.setText(m.details());
+            Style.label(holder.details,m.details());
             // Explicit click handlers prevent ListView/child-button event conflicts.
             View.OnClickListener play=v->open(m);
             holder.row.setOnClickListener(play);

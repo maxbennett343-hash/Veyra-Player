@@ -35,12 +35,12 @@ public final class Style {
         int[] cs=PALETTE[prefs.accent()];accent=cs[0];accent2=cs[1];
         onAccent=Color.luminance(accent)>0.21?0xFF0A1423:Color.WHITE;
         boolean amoled=prefs.themeMode()==2;
-        bg=amoled?0xFF000000:dark?0xFF090D17:0xFFF5F7FB;
-        card=amoled?0xFF121317:dark?0xFF161F2E:0xFFFFFFFF;
-        raised=amoled?0xFF24252B:dark?0xFF233148:0xFFE7EEF7;
+        bg=amoled?0xFF000000:dark?0xFF10141C:0xFFF7F8FB;
+        card=amoled?0xFF121317:dark?0xFF1E2633:0xFFFFFFFF;
+        raised=amoled?0xFF24252B:dark?0xFF303C4F:0xFFE5EAF3;
         text=dark?0xFFF2F6FF:0xFF162034;
-        sub=dark?0xFFA9B4CF:0xFF68738A;
-        border=amoled?0xFF34343B:dark?0xFF2B3548:0xFFDDE6F1;
+        sub=dark?0xFFB7C4D8:0xFF526176;
+        border=amoled?0xFF34343B:dark?0xFF3B495E:0xFFD6DFEA;
     }
     public int dp(int px){return (int)(context.getResources().getDisplayMetrics().density*px+0.5f);}
     public GradientDrawable solid(int color,int radius){GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(dp(radius));return g;}
@@ -86,7 +86,7 @@ public final class Style {
     public TextView text(String text,float size,boolean bold){TextView tv=new TextView(context);tv.setText(text);applyFont(tv,size,bold);tv.setTextColor(this.text);tv.setGravity(Gravity.CENTER_VERTICAL);return tv;}
     public TextView muted(String value,float size){TextView tv=text(value,size,false);tv.setTextColor(sub);return tv;}
     public TextView action(String name){TextView tv=text(name,14,true);tv.setGravity(Gravity.CENTER);
-        tv.setBackground(touch(shape(raised,12)));tv.setPadding(dp(13),dp(12),dp(13),dp(12));tv.setMinHeight(dp(48));pressMotion(tv);return tv;}
+        tv.setBackground(touch(shape(raised,12)));tv.setPadding(dp(13),dp(12),dp(13),dp(12));tv.setMinHeight(dp(52));pressMotion(tv);return tv;}
     public TextView primary(String label){TextView tv=action(label);tv.setBackground(touch(shape(accent,13)));
         tv.setTextColor(onAccent);tv.setElevation(dp(1));return tv;}
     public View iconButton(int drawable){
@@ -96,9 +96,9 @@ public final class Style {
         icon(icon,drawable);
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         icon.setColorFilter(accent);
-        FrameLayout.LayoutParams layout=new FrameLayout.LayoutParams(dp(22),dp(22),Gravity.CENTER);
+        FrameLayout.LayoutParams layout=new FrameLayout.LayoutParams(dp(30),dp(30),Gravity.CENTER);
         frame.addView(icon,layout);
-        frame.setLayoutParams(new LinearLayout.LayoutParams(dp(48),dp(48)));
+        frame.setLayoutParams(new LinearLayout.LayoutParams(dp(52),dp(52)));
         frame.setFocusable(true);pressMotion(frame);
         return frame;
     }
@@ -152,12 +152,13 @@ public final class Style {
         return new android.graphics.drawable.RippleDrawable(
             ColorStateList.valueOf(dark?0x26FFFFFF:0x22000000),base,null);
     }
+    public static int iconSize(int size){return size>=76?42:size>=64?36:size>=52?32:size>=44?29:Math.max(20,size-10);}
     public FrameLayout iconCircle(int resource,int size,boolean emphasized){
         FrameLayout box=new FrameLayout(context);
-        box.setBackground(touch(emphasized?shape(accent,size/2):shape(card,size/2)));
+        box.setBackground(touch(emphasized?solid(accent,Math.min(28,size/2)):shape(raised,Math.min(18,size/2))));
         ImageView icon=new ImageView(context);icon(icon,resource);icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         icon.setColorFilter(emphasized?onAccent:text);
-        FrameLayout.LayoutParams iconLp=new FrameLayout.LayoutParams(dp(size>=56?28:23),dp(size>=56?28:23),Gravity.CENTER);
+        FrameLayout.LayoutParams iconLp=new FrameLayout.LayoutParams(dp(iconSize(size)),dp(iconSize(size)),Gravity.CENTER);
         box.addView(icon,iconLp);
         box.setLayoutParams(new LinearLayout.LayoutParams(dp(size),dp(size)));
         box.setFocusable(true);box.setClickable(true);pressMotion(box);return box;
@@ -178,6 +179,7 @@ public final class Style {
         g.setCornerRadius(dp(radius));return g;
     }
     public void tint(Switch s){int[][] states={{android.R.attr.state_checked},{}};
-        s.setThumbTintList(new ColorStateList(states,new int[]{onAccent,sub}));
-        s.setTrackTintList(new ColorStateList(states,new int[]{accent,border}));}
+        s.setThumbTintList(new ColorStateList(states,new int[]{Color.WHITE,sub}));
+        s.setTrackTintList(new ColorStateList(states,new int[]{accent,dark?0xFF465266:0xFFB4C0D0}));
+        s.setSplitTrack(false);s.setSwitchMinWidth(dp(48));s.setMinimumHeight(dp(48));}
 }

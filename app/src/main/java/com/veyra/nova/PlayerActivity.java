@@ -58,18 +58,18 @@ public final class PlayerActivity extends Activity {
         scroll.addView(content);
 
         LinearLayout toolbar=s.horizontal();
-        FrameLayout back=s.iconCircle(R.drawable.ic_back,44,false);
+        FrameLayout back=s.iconCircle(R.drawable.ic_back,52,false);
         back.setContentDescription("Вернуться к медиатеке");back.setOnClickListener(v->finish());toolbar.addView(back);
         LinearLayout location=s.vertical();location.setGravity(Gravity.CENTER);
-        TextView header=s.text("Сейчас играет",16,true);header.setGravity(Gravity.CENTER);
+        TextView header=s.text("Сейчас играет",19,true);header.setGravity(Gravity.CENTER);
         location.addView(header);
         toolbar.addView(location,new LinearLayout.LayoutParams(0,-2,1));
-        FrameLayout more=s.iconCircle(R.drawable.ic_more,44,false);
+        FrameLayout more=s.iconCircle(R.drawable.ic_more,52,false);
         more.setContentDescription("Дополнительные действия");
         more.setOnClickListener(v->showOptions());toolbar.addView(more);
         content.addView(toolbar,s.wide(22));
 
-        int artworkSide=Math.max(120,Math.min(340,screenDp-2*insetDp-16));
+        int artworkSide=Math.max(120,Math.min(380,Math.min(screenDp-2*insetDp-8,getResources().getConfiguration().screenHeightDp-310)));
         FrameLayout frame=new FrameLayout(this);
         frame.setBackground(s.shape(s.card,24));frame.setClipToOutline(true);
         frame.setElevation(s.dp(3));
@@ -99,18 +99,18 @@ public final class PlayerActivity extends Activity {
 
         LinearLayout meta=s.horizontal();meta.setGravity(Gravity.TOP);
         LinearLayout names=s.vertical();
-        track=s.text("Выберите композицию",23,true);
+        track=s.text("Выберите композицию",27,true);
         track.setMaxLines(2);track.setEllipsize(TextUtils.TruncateAt.END);track.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
         names.addView(track,s.wide(5));
         artist=s.muted("Veyra Player",15);artist.setSingleLine();artist.setEllipsize(TextUtils.TruncateAt.END);
         names.addView(artist);meta.addView(names,new LinearLayout.LayoutParams(0,-2,1));
         // True native 24dp vector avoids clipping caused by a padded 25sp heart glyph.
-        favoriteButton=s.iconCircle(R.drawable.ic_heart,46,false);
+        favoriteButton=s.iconCircle(R.drawable.ic_heart,56,false);
         favoriteIcon=(ImageView)favoriteButton.getChildAt(0);
         favoriteButton.setContentDescription("Добавить в избранное");
         favoriteButton.setOnClickListener(v->{MediaItem item=PlaybackService.current();
             if(item!=null){prefs.favoriteToggle(item);update();}});
-        LinearLayout.LayoutParams favoriteLp=new LinearLayout.LayoutParams(s.dp(46),s.dp(46));
+        LinearLayout.LayoutParams favoriteLp=new LinearLayout.LayoutParams(s.dp(56),s.dp(56));
         favoriteLp.leftMargin=s.dp(10);favoriteLp.topMargin=s.dp(6);favoriteLp.gravity=Gravity.TOP;meta.addView(favoriteButton,favoriteLp);
         content.addView(meta,s.wide(18));
 
@@ -121,7 +121,7 @@ public final class PlayerActivity extends Activity {
             content.addView(wave,new LinearLayout.LayoutParams(-1,s.dp(42)));
         }
 
-        seek=new SeekBar(this);seek.setMax(1000);
+        seek=new SeekBar(this);seek.setMax(1000);seek.setMinimumHeight(s.dp(44));seek.setPadding(s.dp(6),0,s.dp(6),0);
         seek.setProgressTintList(android.content.res.ColorStateList.valueOf(s.accent));
         seek.setThumbTintList(android.content.res.ColorStateList.valueOf(s.accent));
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
@@ -142,35 +142,32 @@ public final class PlayerActivity extends Activity {
         remaining=s.muted("0:00",12);remaining.setGravity(Gravity.END);times.addView(remaining,new LinearLayout.LayoutParams(0,-2,1));
         content.addView(times,s.wide(20));
 
-        // Keep the full row accessible even on compact 320dp-wide phones.
-        int available=screenDp-2*insetDp;
-        int side=MotionMath.sideControl(available), skip=side, mainSize=MotionMath.mainControl(available);
+        // A wide, three-button transport makes play/skip easier to reach.
         LinearLayout controls=s.horizontal();controls.setGravity(Gravity.CENTER);
-        FrameLayout shuffle=control(controls,R.drawable.ic_shuffle,side,false,"Перемешивание",()->{
-            PlaybackService.shuffle=!PlaybackService.shuffle;
-            prefs.flag("shuffle",PlaybackService.shuffle);update();
-        });
-        FrameLayout previous=control(controls,R.drawable.ic_previous,skip,false,"Предыдущая композиция",()->PlaybackService.send(this,PlaybackService.PREV));
+        int mainSize=screenDp<340?76:88,skip=screenDp<340?60:68;
+        control(controls,R.drawable.ic_previous,skip,false,"Предыдущая композиция",()->PlaybackService.send(this,PlaybackService.PREV));
         playBox=s.iconCircle(R.drawable.ic_play,mainSize,true);
         playBox.setContentDescription("Воспроизвести или приостановить");
         playBox.setOnClickListener(v->PlaybackService.send(this,PlaybackService.TOGGLE));
-        play=new TextView(this);play.setVisibility(View.GONE); // compatibility with old layout updates
+        play=new TextView(this);play.setVisibility(View.GONE);
         LinearLayout.LayoutParams pLp=new LinearLayout.LayoutParams(s.dp(mainSize),s.dp(mainSize));
-        pLp.leftMargin=s.dp(5);pLp.rightMargin=s.dp(5);controls.addView(playBox,pLp);
-        FrameLayout next=control(controls,R.drawable.ic_next,skip,false,"Следующая композиция",()->PlaybackService.send(this,PlaybackService.NEXT));
-        FrameLayout repeating=control(controls,R.drawable.ic_repeat,side,false,"Режим повтора",()->{
-            PlaybackService.repeat=(PlaybackService.repeat+1)%3;
-            prefs.putNumber("repeat",PlaybackService.repeat);update();
+        pLp.leftMargin=s.dp(16);pLp.rightMargin=s.dp(16);controls.addView(playBox,pLp);
+        control(controls,R.drawable.ic_next,skip,false,"Следующая композиция",()->PlaybackService.send(this,PlaybackService.NEXT));
+        content.addView(controls,s.wide(16));
+
+        LinearLayout modes=s.horizontal();modes.setGravity(Gravity.CENTER);
+        FrameLayout shuffle=control(modes,R.drawable.ic_shuffle,52,false,"Перемешивание",()->{
+            PlaybackService.shuffle=!PlaybackService.shuffle;prefs.flag("shuffle",PlaybackService.shuffle);update();
+        });
+        speed=tool(modes,R.drawable.ic_speed,"1.00×",this::pickSpeed);
+        sleep=tool(modes,R.drawable.ic_timer,"Таймер",this::pickSleep);
+        tool(modes,R.drawable.ic_queue,"Очередь",this::showQueue);
+        FrameLayout repeating=control(modes,R.drawable.ic_repeat,52,false,"Режим повтора",()->{
+            PlaybackService.repeat=(PlaybackService.repeat+1)%3;prefs.putNumber("repeat",PlaybackService.repeat);update();
         });
         shuffleStatus=s.muted("",0);shuffleStatus.setTag(shuffle);
         repeatStatus=s.muted("",0);repeatStatus.setTag(repeating);
-        content.addView(controls,s.wide(18));
-
-        LinearLayout tools=s.horizontal();tools.setGravity(Gravity.CENTER);
-        speed=tool(tools,R.drawable.ic_speed,"1.00×",this::pickSpeed);
-        sleep=tool(tools,R.drawable.ic_timer,"Таймер",this::pickSleep);
-        tool(tools,R.drawable.ic_queue,"Очередь",this::showQueue);
-        content.addView(tools,s.wide(10));
+        content.addView(modes,s.wide(10));
 
         s.insets(scroll);setContentView(s.screen(scroll));s.appear(content);update();
     }
@@ -179,9 +176,9 @@ public final class PlayerActivity extends Activity {
         LinearLayout box=s.vertical();box.setGravity(Gravity.CENTER);box.setPadding(0,s.dp(8),0,s.dp(8));
         box.setBackground(s.touch(s.shape(s.card,14)));box.setFocusable(true);box.setOnClickListener(v->click.run());s.pressMotion(box);
         ImageView glyph=new ImageView(this);glyph.setImageResource(icon);glyph.setColorFilter(s.accent);
-        box.addView(glyph,new LinearLayout.LayoutParams(s.dp(23),s.dp(23)));
-        TextView caption=s.text(label,12,true);caption.setGravity(Gravity.CENTER);caption.setMaxLines(1);box.addView(caption,s.wide(0));
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,s.dp(66),1);lp.leftMargin=s.dp(3);lp.rightMargin=s.dp(3);row.addView(box,lp);return caption;
+        box.addView(glyph,new LinearLayout.LayoutParams(s.dp(29),s.dp(29)));
+        TextView caption=s.text(label,12,true);caption.setGravity(Gravity.CENTER);caption.setMaxLines(2);box.addView(caption,s.wide(0));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,s.dp(72),1);lp.leftMargin=s.dp(3);lp.rightMargin=s.dp(3);row.addView(box,lp);return caption;
     }
     private FrameLayout control(LinearLayout row,int icon,int diameter,boolean primary,String hint,Runnable click){
         FrameLayout view=s.iconCircle(icon,diameter,primary);

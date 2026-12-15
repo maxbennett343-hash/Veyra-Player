@@ -243,10 +243,10 @@ public final class VideoActivity extends Activity {
         FrameLayout back10=icon(R.drawable.ic_replay10,48,()->seek(-10000));
         back10.setContentDescription("На 10 секунд назад");
         transport.addView(back10,new LinearLayout.LayoutParams(style.dp(48),style.dp(48)));
-        normalPlay=style.iconCircle(R.drawable.ic_play,56,true);
+        normalPlay=style.iconCircle(R.drawable.ic_play,68,true);
         normalPlay.setContentDescription("Воспроизвести или приостановить видео");
         normalPlay.setOnClickListener(v->togglePlayback());
-        LinearLayout.LayoutParams playLp=new LinearLayout.LayoutParams(style.dp(56),style.dp(56));
+        LinearLayout.LayoutParams playLp=new LinearLayout.LayoutParams(style.dp(68),style.dp(68));
         playLp.leftMargin=style.dp(10);playLp.rightMargin=style.dp(10);transport.addView(normalPlay,playLp);
         FrameLayout forward10=icon(R.drawable.ic_forward10,48,()->seek(10000));
         forward10.setContentDescription("На 10 секунд вперёд");

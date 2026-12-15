@@ -79,7 +79,7 @@ public final class MainViewModel extends ViewModel {
             if ("music".equals(section) && item.video) continue;
             if ("video".equals(section) && !item.video) continue;
             if ("favorites".equals(section) && !prefs.favorite(item)) continue;
-            if (!search.isEmpty() && !(item.title + " " + item.artist + " " + item.album + " " + item.extension)
+            if (!search.isEmpty() && !(item.title + " " + item.name + " " + item.artist + " " + item.album + " " + item.extension + " " + item.folder)
                 .toLowerCase(Locale.ROOT).contains(search)) continue;
             matched.add(item);
         }

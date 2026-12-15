@@ -35,7 +35,7 @@ public class SettingsActivity extends Activity {
         tabs.setPadding(s.dp(8),s.dp(4),s.dp(8),s.dp(4));
         tabs.setBackground(s.shape(s.card,20));
         String[] sections={"Вид","Плеер","Файлы","О Veyra"};
-        int[] icons={R.drawable.ic_settings,R.drawable.ic_music,R.drawable.ic_playlist,R.drawable.ic_more};
+        int[] icons={R.drawable.ic_settings,R.drawable.ic_music,R.drawable.ic_playlist,R.drawable.ic_info};
         for(int i=0;i<sections.length;i++){
             final int target=i;
             boolean selected=i==page;
@@ -109,6 +109,8 @@ public class SettingsActivity extends Activity {
             equalizerChoice();
         }else if(page==2){
             heading("Медиатека");
+            toggle("Значки форматов","Показывать MP3, FLAC, M4A и другие форматы у файлов без обложки","file_badges",true,false);
+            toggle("Компактный список","Больше файлов на экране медиатеки","compact_library",false,false);
             toggle("Музыка","Показывать музыку в библиотеке","audio",true,false);
             toggle("Видео","Показывать локальные видео","video",true,false);
             toggle("Все аудиозаписи","В том числе голосовые заметки и короткие звуки","all_sounds",false,false);
@@ -133,7 +135,7 @@ public class SettingsActivity extends Activity {
                 .setPositiveButton("Вернуть",(d,w)->{pref.resetHidden();render();}).show());
             body.addView(restore,s.wide(10));
         }else{
-            heading("Veyra Player 3.6 Beta");
+            heading("Veyra Player 4.0 Beta");
             LinearLayout about=s.panel(20);
             about.addView(s.text("Veyra Player",22,true),s.wide(5));
             about.addView(s.muted("Только локальные файлы. Без рекламы, подписок и аналитики.",14));

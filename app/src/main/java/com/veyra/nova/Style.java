@@ -91,15 +91,15 @@ public final class Style {
         tv.setTextColor(onAccent);tv.setElevation(dp(1));return tv;}
     public View iconButton(int drawable){
         FrameLayout frame=new FrameLayout(context);
-        frame.setBackground(touch(shape(card,15)));
+        frame.setBackground(flatRipple(24));
         ImageView icon=new ImageView(context);
         icon(icon,drawable);
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         icon.setColorFilter(accent);
-        FrameLayout.LayoutParams layout=new FrameLayout.LayoutParams(dp(30),dp(30),Gravity.CENTER);
+        FrameLayout.LayoutParams layout=new FrameLayout.LayoutParams(dp(32),dp(32),Gravity.CENTER);
         frame.addView(icon,layout);
         frame.setLayoutParams(new LinearLayout.LayoutParams(dp(52),dp(52)));
-        frame.setFocusable(true);pressMotion(frame);
+        frame.setMinimumWidth(dp(52));frame.setMinimumHeight(dp(52));frame.setFocusable(true);pressMotion(frame);
         return frame;
     }
     public LinearLayout vertical(){LinearLayout l=new LinearLayout(context);l.setOrientation(LinearLayout.VERTICAL);return l;}
@@ -126,7 +126,7 @@ public final class Style {
         v.animate().cancel();v.setAlpha(1f);v.setTranslationY(0);
         if(!motionEnabled())return;
         v.setAlpha(0f);v.setTranslationY(dp(6));
-        v.animate().alpha(1f).translationY(0).setDuration(180).start();
+        v.animate().alpha(1f).translationY(0).setDuration(210).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
     }
     /** Scale feedback without consuming touch or interfering with click/accessibility events. */
     public void pressMotion(View v){
@@ -152,7 +152,29 @@ public final class Style {
         return new android.graphics.drawable.RippleDrawable(
             ColorStateList.valueOf(dark?0x26FFFFFF:0x22000000),base,null);
     }
-    public static int iconSize(int size){return size>=76?42:size>=64?36:size>=52?32:size>=44?29:Math.max(20,size-10);}
+    public static int iconSize(int size){return size>=76?44:size>=64?37:size>=52?32:size>=44?30:Math.max(20,size-10);}
+    public android.graphics.drawable.Drawable flatRipple(int radius){
+        return new android.graphics.drawable.RippleDrawable(
+            ColorStateList.valueOf(dark?0x28FFFFFF:0x20000000),null,solid(Color.WHITE,radius));
+    }
+    public void actionIcon(TextView button,int resource){
+        android.graphics.drawable.Drawable icon=context.getDrawable(resource);
+        if(icon==null)return;
+        icon=icon.mutate();icon.setTint(button.getCurrentTextColor());
+        icon.setBounds(0,0,dp(22),dp(22));
+        button.setCompoundDrawablePadding(dp(7));
+        button.setCompoundDrawablesRelative(icon,null,null,null);
+    }
+    public void motionIcon(ImageView image,int resource){
+        if(Integer.valueOf(resource).equals(image.getTag()))return;
+        icon(image,resource);
+        image.animate().cancel();image.setScaleX(1f);image.setScaleY(1f);
+        if(motionEnabled()&&image.isShown()){
+            image.setScaleX(.83f);image.setScaleY(.83f);
+            image.animate().scaleX(1f).scaleY(1f).setDuration(180)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        }
+    }
     public FrameLayout iconCircle(int resource,int size,boolean emphasized){
         FrameLayout box=new FrameLayout(context);
         box.setBackground(touch(emphasized?solid(accent,Math.min(28,size/2)):shape(raised,Math.min(18,size/2))));

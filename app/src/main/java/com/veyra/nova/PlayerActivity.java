@@ -58,18 +58,18 @@ public final class PlayerActivity extends Activity {
         scroll.addView(content);
 
         LinearLayout toolbar=s.horizontal();
-        FrameLayout back=s.iconCircle(R.drawable.ic_back,52,false);
+        FrameLayout back=s.iconCircle(R.drawable.ic_back,52,false);back.setBackground(s.flatRipple(22));
         back.setContentDescription("Вернуться к медиатеке");back.setOnClickListener(v->finish());toolbar.addView(back);
         LinearLayout location=s.vertical();location.setGravity(Gravity.CENTER);
         TextView header=s.text("Сейчас играет",19,true);header.setGravity(Gravity.CENTER);
         location.addView(header);
         toolbar.addView(location,new LinearLayout.LayoutParams(0,-2,1));
-        FrameLayout more=s.iconCircle(R.drawable.ic_more,52,false);
+        FrameLayout more=s.iconCircle(R.drawable.ic_more,52,false);more.setBackground(s.flatRipple(22));
         more.setContentDescription("Дополнительные действия");
         more.setOnClickListener(v->showOptions());toolbar.addView(more);
         content.addView(toolbar,s.wide(22));
 
-        int artworkSide=Math.max(120,Math.min(380,Math.min(screenDp-2*insetDp-8,getResources().getConfiguration().screenHeightDp-310)));
+        int artworkSide=Math.max(112,Math.min(400,Math.min(screenDp-2*insetDp-4,getResources().getConfiguration().screenHeightDp-330)));
         FrameLayout frame=new FrameLayout(this);
         frame.setBackground(s.shape(s.card,24));frame.setClipToOutline(true);
         frame.setElevation(s.dp(3));
@@ -105,7 +105,7 @@ public final class PlayerActivity extends Activity {
         artist=s.muted("Veyra Player",15);artist.setSingleLine();artist.setEllipsize(TextUtils.TruncateAt.END);
         names.addView(artist);meta.addView(names,new LinearLayout.LayoutParams(0,-2,1));
         // True native 24dp vector avoids clipping caused by a padded 25sp heart glyph.
-        favoriteButton=s.iconCircle(R.drawable.ic_heart,56,false);
+        favoriteButton=s.iconCircle(R.drawable.ic_heart,56,false);favoriteButton.setBackground(s.flatRipple(24));
         favoriteIcon=(ImageView)favoriteButton.getChildAt(0);
         favoriteButton.setContentDescription("Добавить в избранное");
         favoriteButton.setOnClickListener(v->{MediaItem item=PlaybackService.current();
@@ -124,6 +124,7 @@ public final class PlayerActivity extends Activity {
         seek=new SeekBar(this);seek.setMax(1000);seek.setMinimumHeight(s.dp(44));seek.setPadding(s.dp(6),0,s.dp(6),0);
         seek.setProgressTintList(android.content.res.ColorStateList.valueOf(s.accent));
         seek.setThumbTintList(android.content.res.ColorStateList.valueOf(s.accent));
+        seek.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(s.border));
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             @Override public void onProgressChanged(SeekBar bar,int value,boolean user){if(user){
                 long to=PlaybackService.duration*value/1000L;
@@ -138,8 +139,8 @@ public final class PlayerActivity extends Activity {
         });
         content.addView(seek,s.wide(3));
         LinearLayout times=s.horizontal();
-        elapsed=s.muted("0:00",12);times.addView(elapsed,new LinearLayout.LayoutParams(0,-2,1));
-        remaining=s.muted("0:00",12);remaining.setGravity(Gravity.END);times.addView(remaining,new LinearLayout.LayoutParams(0,-2,1));
+        elapsed=s.muted("0:00",13);times.addView(elapsed,new LinearLayout.LayoutParams(0,-2,1));
+        remaining=s.muted("−0:00",13);remaining.setGravity(Gravity.END);times.addView(remaining,new LinearLayout.LayoutParams(0,-2,1));
         content.addView(times,s.wide(20));
 
         // A wide, three-button transport makes play/skip easier to reach.
@@ -175,10 +176,10 @@ public final class PlayerActivity extends Activity {
 
     private TextView tool(LinearLayout row,int icon,String label,Runnable click){
         LinearLayout box=s.vertical();box.setGravity(Gravity.CENTER);box.setPadding(0,s.dp(8),0,s.dp(8));
-        box.setBackground(s.touch(s.shape(s.card,14)));box.setFocusable(true);box.setOnClickListener(v->click.run());s.pressMotion(box);
+        box.setBackground(s.flatRipple(18));box.setFocusable(true);box.setOnClickListener(v->click.run());s.pressMotion(box);
         ImageView glyph=new ImageView(this);glyph.setImageResource(icon);glyph.setColorFilter(s.accent);
         box.addView(glyph,new LinearLayout.LayoutParams(s.dp(29),s.dp(29)));
-        TextView caption=s.text(label,12,true);caption.setGravity(Gravity.CENTER);caption.setMaxLines(2);caption.setEllipsize(TextUtils.TruncateAt.END);box.addView(caption,s.wide(0));
+        TextView caption=s.text(label,12,true);caption.setGravity(Gravity.CENTER);caption.setMaxLines(1);caption.setEllipsize(TextUtils.TruncateAt.END);box.addView(caption,s.wide(0));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,s.dp(72),1);lp.leftMargin=s.dp(3);lp.rightMargin=s.dp(3);row.addView(box,lp);return caption;
     }
     private FrameLayout control(LinearLayout row,int icon,int diameter,boolean primary,String hint,Runnable click){
@@ -203,7 +204,7 @@ public final class PlayerActivity extends Activity {
         if(!author.contentEquals(artist.getText()))artist.setText(author);
         FrameLayout button=playBox;
         if(button!=null&&button.getChildCount()>0 && button.getChildAt(0) instanceof ImageView){
-            Style.icon((ImageView)button.getChildAt(0),PlaybackService.playing?R.drawable.ic_pause:R.drawable.ic_play);
+            s.motionIcon((ImageView)button.getChildAt(0),PlaybackService.playing?R.drawable.ic_pause:R.drawable.ic_play);
             button.setContentDescription(PlaybackService.playing?"Пауза":"Воспроизвести");
         }
         FrameLayout shuffleControl=(FrameLayout)shuffleStatus.getTag();
@@ -219,7 +220,7 @@ public final class PlayerActivity extends Activity {
             long dur=Math.max(0,PlaybackService.duration),pos=Math.max(0,PlaybackService.position);
             int progress=dur>0?(int)Math.min(1000,pos*1000L/dur):0;
             if(seek.getProgress()!=progress)seek.setProgress(progress);
-            Style.label(elapsed,MediaItem.clock(pos));Style.label(remaining,MediaItem.clock(dur));
+            Style.label(elapsed,MediaItem.clock(pos));Style.label(remaining,"−"+MediaItem.clock(Math.max(0,dur-pos)));
         }
         Style.label(speed,String.format(Locale.ROOT,"%.2f×",PlaybackService.speed));
         Style.label(sleep,PlaybackService.sleepUntil>System.currentTimeMillis()?"Таймер вкл.":"Таймер");
@@ -227,7 +228,7 @@ public final class PlayerActivity extends Activity {
         if(item!=null){
             if(!prefs.bool("wave_only",false))Artwork.set(this,item,art,768);
             boolean loved=prefs.favorite(item);
-            Style.icon(favoriteIcon,loved?R.drawable.ic_heart_filled:R.drawable.ic_heart);
+            s.motionIcon(favoriteIcon,loved?R.drawable.ic_heart_filled:R.drawable.ic_heart);
             favoriteIcon.setColorFilter(loved?s.accent:s.text);
             favoriteButton.setContentDescription(loved?"Удалить из избранного":"Добавить в избранное");
         }

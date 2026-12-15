@@ -84,15 +84,22 @@ public final class Artwork {
 
     /** Expected display edge in pixels, e.g. 128 for lists or 768 for Now Playing. */
     public static void set(Context context, MediaItem media, ImageView view, int requestedPx) {
+        bind(context,media,view,requestedPx,false);
+    }
+    public static void setThumbnail(Context context,MediaItem media,ImageView view,int requestedPx){
+        bind(context,media,view,requestedPx,new Prefs(context).bool("file_badges",true));
+    }
+    private static void bind(Context context, MediaItem media, ImageView view, int requestedPx,boolean fileBadge) {
         final int edge = Math.max(64, Math.min(requestedPx, 1024));
         final String key = cacheKey(media, edge);
         // Include placeholder choice in the view binding so a theme change updates fallback art.
-        final String binding = key + "/cover/" + fallbackResource(context);
+        final String binding = key + "/cover/" + fallbackResource(context)+"/badge/"+fileBadge;
         if (binding.equals(view.getTag())) return;
         view.setTag(binding);
         Bitmap cached = RAM.get(key);
         if (cached != null && !cached.isRecycled()) { view.setImageBitmap(cached); return; }
-        view.setImageResource(edge<=256?fallbackThumbnail(context):fallbackResource(context));
+        if(fileBadge)view.setImageDrawable(new FormatArtwork(media.extension,media.video));
+        else view.setImageResource(edge<=256?fallbackThumbnail(context):fallbackResource(context));
         final java.lang.ref.WeakReference<ImageView> target=new java.lang.ref.WeakReference<>(view);
         final Context app = context.getApplicationContext();
         WORKERS.execute(() -> {

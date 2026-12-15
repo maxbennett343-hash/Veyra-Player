@@ -343,18 +343,7 @@ public class PlaybackService extends Service {
                     cover=BitmapFactory.decodeByteArray(raw,0,raw.length,opt);
                 }
             }catch(Exception | OutOfMemoryError ignored){}finally{try{retriever.release();}catch(Exception ignored){}}
-            if(cover==null){
-                try{
-                    int fallback=Artwork.fallbackResource(this);
-                    BitmapFactory.Options opt=new BitmapFactory.Options();
-                    opt.inJustDecodeBounds=true;
-                    BitmapFactory.decodeResource(getResources(),fallback,opt);
-                    opt.inSampleSize=1;
-                    while(Math.max(opt.outWidth,opt.outHeight)/opt.inSampleSize>256)opt.inSampleSize*=2;
-                    opt.inJustDecodeBounds=false;
-                    cover=BitmapFactory.decodeResource(getResources(),fallback,opt);
-                }catch(Exception | OutOfMemoryError ignored){}
-            }
+            if(cover==null)cover=Artwork.fallbackBitmap(this,256);
             // Notifications and MediaSession metadata travel over Binder: bound bitmap size.
             if(cover!=null){int longest=Math.max(cover.getWidth(),cover.getHeight());
                 if(longest>256){float scale=256f/longest;

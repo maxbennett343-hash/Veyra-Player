@@ -4,7 +4,6 @@ import android.app.*;
 import android.content.*;
 import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.media.MediaMetadata;
 import android.media.MediaMetadataRetriever;
 import android.media.session.MediaSession;
@@ -165,7 +164,7 @@ public final class VideoPlaybackService extends Service {
         try{r.setDataSource(getApplicationContext(),Uri.parse(raw));if(Build.VERSION.SDK_INT>=27)image=r.getScaledFrameAtTime(1000000,MediaMetadataRetriever.OPTION_CLOSEST_SYNC,256,144);
             else image=r.getFrameAtTime(1000000,MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
         }catch(Exception|OutOfMemoryError ignored){}finally{try{r.release();}catch(Exception ignored){}}
-        if(image==null){try{BitmapFactory.Options opt=new BitmapFactory.Options();opt.inSampleSize=4;image=BitmapFactory.decodeResource(getResources(),Artwork.fallbackResource(this),opt);}catch(Exception|OutOfMemoryError ignored){}}
+        if(image==null)image=Artwork.fallbackBitmap(this,256);
         if(image!=null){int max=Math.max(image.getWidth(),image.getHeight());if(max>256){float scale=256f/max;Bitmap smaller=Bitmap.createScaledBitmap(image,Math.max(1,Math.round(image.getWidth()*scale)),Math.max(1,Math.round(image.getHeight()*scale)),true);if(smaller!=image){image.recycle();image=smaller;}}}
         Bitmap result=image;handler.post(()->{if(!destroyed&&!stopped&&generation==token){cover=result;publish();}else if(result!=null)result.recycle();});
     });}

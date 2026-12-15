@@ -56,6 +56,20 @@ public final class Artwork {
         }
     }
 
+    /** Rasterize the selected vector at the bounded size needed by MediaSession/Binder. */
+    public static Bitmap fallbackBitmap(Context context,int size){
+        try{
+            int edge=Math.max(32,Math.min(256,size));
+            android.graphics.drawable.Drawable drawable=context.getDrawable(fallbackResource(context));
+            if(drawable==null)return null;
+            drawable=drawable.mutate();
+            Bitmap bitmap=Bitmap.createBitmap(edge,edge,Bitmap.Config.ARGB_8888);
+            drawable.setBounds(0,0,edge,edge);
+            drawable.draw(new android.graphics.Canvas(bitmap));
+            return bitmap;
+        }catch(RuntimeException|OutOfMemoryError ignored){return null;}
+    }
+
     private static int fallbackThumbnail(Context c) {
         switch(new Prefs(c).number("cover_style",0)){
             case 1:return R.drawable.cover_clean_noir;case 2:return R.drawable.cover_clean_rose;

@@ -1,6 +1,12 @@
 # Veyra-Player
 Modern offline media player for Android. Customizable interface, music and video playback. No ads.
 
+## Current development / Текущая разработка
+
+Veyra Player 3.5 Beta is based on the verified 3.4 Beta source archive. The unpacked Android project is now in the repository. See the [Russian change log](docs/CHANGES_3_5_GITHUB_RU.md) and [GitHub Actions](https://github.com/maxbennett343-hash/Veyra-Player/actions) for debug APK builds. The previous archives remain available for reference.
+
+Текущая разработка ведётся на базе проверенных исходников версии 3.4 Beta. Проект теперь распакован в репозитории. Журнал изменений и сборки доступны по ссылкам выше. Новая версия пока находится на этапе тестирования.
+
 ## Contributing / Join the project
 
 Veyra Player is an open-source Android media player. Developers, testers, designers, and media player enthusiasts are welcome to contribute!

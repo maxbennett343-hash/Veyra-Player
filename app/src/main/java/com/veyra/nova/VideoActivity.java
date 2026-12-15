@@ -67,7 +67,7 @@ public final class VideoActivity extends Activity {
         @Override public void onServiceDisconnected(ComponentName name){detachPlayer();videoService=null;}
     };
     private LinearLayout immersiveHeader;
-    private TextView time, feedback, fitLabel, immersiveFitAction, speedLabel;
+    private TextView time, feedback, fitLabel, immersiveFitAction, speedLabel, videoDetails, remainingTime;
     private FrameLayout normalPlay;
     private SeekBar progress;
     private boolean draggingProgress = false;
@@ -82,10 +82,10 @@ public final class VideoActivity extends Activity {
     private boolean firstFrame=false;
     private int requestedBefore=ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
     private final Handler handler=new Handler(Looper.getMainLooper());
-    private final Runnable ticker=new Runnable(){@Override public void run(){savePosition();refreshTime();handler.postDelayed(this,1000);}};
+    private final Runnable ticker=new Runnable(){@Override public void run(){refreshTime();handler.postDelayed(this,player!=null&&player.isPlaying()&&!fullscreen?250:1000);}};
     private final Runnable frameTimeout=()->{
         if(player!=null && player.isPlaying() && !firstFrame && player.getPlaybackState()==Player.STATE_READY){
-            showError("Нет изображения", "Аудиодорожка может воспроизводиться, но декодер видео или сам видеопоток недоступны.");
+            if(!fullscreen&&!isInPictureInPictureMode()){feedback.setText("Ожидание изображения…");feedback.setVisibility(View.VISIBLE);}
         }
     };
 
@@ -93,7 +93,7 @@ public final class VideoActivity extends Activity {
         prefs=new Prefs(this);
         setTheme(prefs.dark()?R.style.VeyraDark:R.style.VeyraLight);
         super.onCreate(state);
-        style=new Style(this);style.window(this);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        style=new Style(this);style.window(this);
         restoreBrightness();
         String raw=getIntent().getStringExtra("uri");
         if(raw==null||raw.isEmpty()){finish();return;}
@@ -103,7 +103,7 @@ public final class VideoActivity extends Activity {
     }
 
     private FrameLayout icon(int res,int size,java.lang.Runnable click){
-        FrameLayout b=style.iconCircle(res,size,false);
+        FrameLayout b=style.iconCircle(res,size,false);b.setBackground(style.flatRipple(size/2));
         b.setOnClickListener(v->click.run());return b;
     }
     private TextView smallAction(String label, java.lang.Runnable click){
@@ -119,7 +119,7 @@ public final class VideoActivity extends Activity {
         LinearLayout header=style.horizontal();
         FrameLayout back=icon(R.drawable.ic_back,44,()->finish());back.setContentDescription("Назад к медиатеке");header.addView(back);
         LinearLayout labels=style.vertical();labels.setPadding(style.dp(13),0,style.dp(6),0);
-        TextView name=style.text(title,16,true);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        TextView name=style.text(title,16,true);name.setMaxLines(2);name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         labels.addView(name);header.addView(labels,new LinearLayout.LayoutParams(0,-2,1));
         FrameLayout options=icon(R.drawable.ic_settings,44,this::showVideoTools);options.setBackground(style.flatRipple(20));
         options.setContentDescription("Настройки просмотра видео");header.addView(options);
@@ -127,8 +127,7 @@ public final class VideoActivity extends Activity {
         LinearLayout.LayoutParams pipParams=new LinearLayout.LayoutParams(style.dp(44),style.dp(44));
         pipParams.leftMargin=style.dp(7);header.addView(pip,pipParams);
         body.addView(header,style.wide(15));
-        // Weighted spaces center the preview + controls on tall screens without breaking scrolling.
-        body.addView(new View(this),new LinearLayout.LayoutParams(1,0,1));
+        // Keep the preview close to the title.
 
         normalStage=new FrameLayout(this);
         normalStage.setBackground(style.shape(Color.BLACK,12));
@@ -136,6 +135,8 @@ public final class VideoActivity extends Activity {
         playerView=new PlayerView(this);playerView.setBackgroundColor(Color.BLACK);
         // In regular mode use a compact dock. In fullscreen use the Media3 native controller.
         playerView.setUseController(false);
+        playerView.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING);
+        playerView.setShutterBackgroundColor(Color.BLACK);
         GestureDetector gestures=new GestureDetector(this,new GestureDetector.SimpleOnGestureListener(){
             @Override public boolean onDown(MotionEvent event){
                 gestureSeeking=false;gestureMode=0;gestureStart=player==null?0:player.getCurrentPosition();
@@ -167,8 +168,9 @@ public final class VideoActivity extends Activity {
                 }
                 long duration=player.getDuration();if(duration<=0)return true;
                 gestureTarget=Math.max(0,Math.min(duration,gestureStart+(long)(delta/Math.max(1,playerView.getWidth())*Math.min(duration,180000L))));
-                time.setText(MediaItem.clock(gestureTarget)+" / "+MediaItem.clock(duration));
-                progress.setProgress((int)(gestureTarget*1000/duration));showGestureFeedback(MediaItem.clock(gestureTarget));return true;
+                Style.label(time,MediaItem.clock(gestureTarget));
+                Style.label(remainingTime,"−"+MediaItem.clock(Math.max(0,duration-gestureTarget)));
+                progress.setProgress(VideoUiPolicy.progress(gestureTarget,duration));showGestureFeedback(MediaItem.clock(gestureTarget));return true;
             }
             @Override public boolean onSingleTapConfirmed(MotionEvent event){
                 if(!fullscreen)togglePlayback();return true;
@@ -223,7 +225,7 @@ public final class VideoActivity extends Activity {
             @Override public void onStartTrackingTouch(SeekBar bar){draggingProgress=true;}
             @Override public void onProgressChanged(SeekBar bar,int value,boolean fromUser){
                 if(fromUser && player!=null){long duration=player.getDuration();
-                    if(duration>0)time.setText(MediaItem.clock(duration*value/1000)+" / "+MediaItem.clock(duration));}
+                    if(duration>0){long pos=(long)(duration*(value/1000d));Style.label(time,MediaItem.clock(pos));Style.label(remainingTime,"−"+MediaItem.clock(Math.max(0,duration-pos)));}}
             }
             @Override public void onStopTrackingTouch(SeekBar bar){
                 draggingProgress=false;
@@ -232,42 +234,43 @@ public final class VideoActivity extends Activity {
                 refreshTime();
             }
         });
-        timeline.addView(progress,new LinearLayout.LayoutParams(0,style.dp(48),1));
-        time=style.muted("0:00 / 0:00",12);time.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams tlp=new LinearLayout.LayoutParams(-2,-2);tlp.leftMargin=style.dp(6);
-        timeline.addView(time,tlp);body.addView(timeline,style.wide(6));
+        timeline.addView(progress,new LinearLayout.LayoutParams(-1,style.dp(44)));
+        body.addView(timeline,style.wide(0));
+        LinearLayout times=style.horizontal();
+        time=style.muted("0:00",13);times.addView(time,new LinearLayout.LayoutParams(0,-2,1));
+        remainingTime=style.muted("−0:00",13);remainingTime.setGravity(Gravity.END);
+        times.addView(remainingTime,new LinearLayout.LayoutParams(0,-2,1));body.addView(times,style.wide(12));
 
-        // The core transport controls are geometrically centered regardless of the fullscreen button.
-        FrameLayout playbackRow=new FrameLayout(this);
+        // The entire transport is centered; fullscreen belongs in a separate row.
+        int available=getResources().getConfiguration().screenWidthDp-32;
+        int primary=VideoUiPolicy.primary(available),skip=VideoUiPolicy.skip(available),gap=VideoUiPolicy.gap(available);
         LinearLayout transport=style.horizontal();transport.setGravity(Gravity.CENTER);
-        FrameLayout back10=icon(R.drawable.ic_replay10,48,()->seek(-10000));
+        FrameLayout back10=icon(R.drawable.ic_replay10,skip,()->seek(-10000));
         back10.setContentDescription("На 10 секунд назад");
-        transport.addView(back10,new LinearLayout.LayoutParams(style.dp(48),style.dp(48)));
-        normalPlay=style.iconCircle(R.drawable.ic_play,68,true);
+        transport.addView(back10,new LinearLayout.LayoutParams(style.dp(skip),style.dp(skip)));
+        normalPlay=style.iconCircle(R.drawable.ic_play,primary,true);
         normalPlay.setContentDescription("Воспроизвести или приостановить видео");
         normalPlay.setOnClickListener(v->togglePlayback());
-        LinearLayout.LayoutParams playLp=new LinearLayout.LayoutParams(style.dp(68),style.dp(68));
-        playLp.leftMargin=style.dp(10);playLp.rightMargin=style.dp(10);transport.addView(normalPlay,playLp);
-        FrameLayout forward10=icon(R.drawable.ic_forward10,48,()->seek(10000));
+        LinearLayout.LayoutParams playLp=new LinearLayout.LayoutParams(style.dp(primary),style.dp(primary));
+        playLp.leftMargin=style.dp(gap);playLp.rightMargin=style.dp(gap);transport.addView(normalPlay,playLp);
+        FrameLayout forward10=icon(R.drawable.ic_forward10,skip,()->seek(10000));
         forward10.setContentDescription("На 10 секунд вперёд");
-        transport.addView(forward10,new LinearLayout.LayoutParams(style.dp(48),style.dp(48)));
-        playbackRow.addView(transport,new FrameLayout.LayoutParams(-2,style.dp(72),Gravity.START|Gravity.CENTER_VERTICAL));
-        FrameLayout full=icon(R.drawable.ic_fullscreen,48,()->fullscreen(true,true));
-        full.setContentDescription("Развернуть видео на весь экран");
-        FrameLayout.LayoutParams fullLp=new FrameLayout.LayoutParams(style.dp(48),style.dp(48),Gravity.END|Gravity.CENTER_VERTICAL);
-        playbackRow.addView(full,fullLp);
-        body.addView(playbackRow,new LinearLayout.LayoutParams(-1,style.dp(74)));
-        style.gap(body,10);
+        transport.addView(forward10,new LinearLayout.LayoutParams(style.dp(skip),style.dp(skip)));
+        body.addView(transport,style.wide(16));
 
         LinearLayout tools=style.horizontal();
-        TextView speed=smallAction(String.format(java.util.Locale.ROOT,"%.2f×",prefs.number("video_speedPct",100)/100f),this::pickSpeed);
-        speedLabel=speed;style.applyFont(speed,12,true);
-        tools.addView(speed,new LinearLayout.LayoutParams(0,-2,1));
-        TextView fit=smallAction(prefs.bool("video_fill",false)?"Заполнить":"Вписать",this::toggleFit);
-        fitLabel=fit;style.applyFont(fit,12,true);
-        LinearLayout.LayoutParams fLp=new LinearLayout.LayoutParams(0,-2,1);fLp.leftMargin=style.dp(9);
-        tools.addView(fit,fLp);
-        body.addView(tools,style.wide(10));
+        speedLabel=videoAction(tools,R.drawable.ic_speed,String.format(java.util.Locale.ROOT,"%.2f×",prefs.number("video_speedPct",100)/100f),this::pickSpeed);
+        fitLabel=videoAction(tools,R.drawable.ic_fit,prefs.bool("video_fill",false)?"Заполнить":"Вписать",this::toggleFit);
+        videoAction(tools,R.drawable.ic_fullscreen,"На весь экран",()->fullscreen(true,true));
+        body.addView(tools,style.wide(8));
+        LinearLayout tracks=style.horizontal();
+        videoAction(tracks,R.drawable.ic_audio_track,"Аудиодорожки",()->pickTrack(C.TRACK_TYPE_AUDIO));
+        videoAction(tracks,R.drawable.ic_subtitles,"Субтитры",()->pickTrack(C.TRACK_TYPE_TEXT));
+        videoAction(tracks,R.drawable.ic_restart,"С начала",()->{if(videoService!=null)videoService.seekTo(0);refreshTime();});
+        body.addView(tracks,style.wide(14));
+        videoDetails=style.muted("Сведения о видео появятся после загрузки",12);
+        videoDetails.setGravity(Gravity.CENTER);videoDetails.setPadding(style.dp(8),style.dp(12),style.dp(8),style.dp(12));
+        videoDetails.setBackground(style.shape(style.card,14));body.addView(videoDetails,style.wide(6));
         body.addView(new View(this),new LinearLayout.LayoutParams(1,0,1));
 
         immersiveLayer=new FrameLayout(this);immersiveLayer.setBackgroundColor(Color.BLACK);immersiveLayer.setVisibility(View.GONE);
@@ -304,18 +307,45 @@ public final class VideoActivity extends Activity {
         });
         setContentView(style.screen(root));
     }
+    private TextView videoAction(LinearLayout row,int resource,String label,Runnable click){
+        LinearLayout box=style.vertical();box.setGravity(Gravity.CENTER);box.setPadding(style.dp(3),style.dp(8),style.dp(3),style.dp(8));
+        box.setMinimumHeight(style.dp(64));box.setBackground(style.touch(style.shape(style.card,16)));
+        ImageView glyph=new ImageView(this);glyph.setImageResource(resource);glyph.setColorFilter(style.accent);
+        glyph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        box.addView(glyph,new LinearLayout.LayoutParams(style.dp(28),style.dp(28)));
+        TextView caption=style.text(label,12,true);caption.setGravity(Gravity.CENTER);caption.setMaxLines(2);
+        caption.setEllipsize(android.text.TextUtils.TruncateAt.END);box.addView(caption,style.wide(0));
+        box.setFocusable(true);box.setOnClickListener(view->click.run());style.pressMotion(box);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);lp.leftMargin=style.dp(3);lp.rightMargin=style.dp(3);row.addView(box,lp);return caption;
+    }
+    private void updateVideoDetails(){
+        if(videoDetails==null||player==null)return;
+        Format format=player.getVideoFormat();
+        if(format==null)return;
+        StringBuilder text=new StringBuilder();
+        if(format.width>0&&format.height>0)text.append(format.width).append(" × ").append(format.height);
+        if(format.frameRate>0&&Float.isFinite(format.frameRate)){if(text.length()>0)text.append("  ·  ");text.append(String.format(java.util.Locale.ROOT,"%.1f кадр/с",format.frameRate));}
+        if(format.sampleMimeType!=null){if(text.length()>0)text.append("  ·  ");text.append(format.sampleMimeType.replace("video/","").toUpperCase(java.util.Locale.ROOT));}
+        Style.label(videoDetails,text.length()>0?text.toString():"Сведения о видео недоступны");
+    }
+    private void syncScreenOn(){
+        boolean keep=player!=null&&player.getPlayWhenReady()&&player.getPlaybackState()!=Player.STATE_ENDED&&!isInPictureInPictureMode();
+        if(keep)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
     private void immersiveStyle(FrameLayout control){control.setBackground(style.touch(style.shape(0x99000000,24)));((ImageView)control.getChildAt(0)).setColorFilter(Color.WHITE);}
     private void resizePreview(){
         if(fullscreen||normalStage==null)return;
         int width=normalStage.getWidth();if(width<=0)return;
-        int target=(int)(width*9f/16f);
+        float ratio=16f/9f;
         // Keep vertical videos comfortable too, without forcing them to fill/crop.
         if(player!=null){VideoSize sz=player.getVideoSize();if(sz!=null&&sz.width>0&&sz.height>0){
             float aspect=(sz.width*sz.pixelWidthHeightRatio)/(float)sz.height;
             if(sz.unappliedRotationDegrees==90||sz.unappliedRotationDegrees==270)aspect=1f/Math.max(.01f,aspect);
-            target=(int)(width/Math.max(.58f,Math.min(2.65f,aspect)));
+            ratio=Math.max(.35f,Math.min(5f,aspect));
         }}
-        target=Math.max(style.dp(196),Math.min(style.dp(420),target));
+        float density=getResources().getDisplayMetrics().density;
+        int target=style.dp(VideoUiPolicy.previewHeight(Math.round(width/density),getResources().getConfiguration().screenHeightDp,ratio));
         ViewGroup.LayoutParams p=normalStage.getLayoutParams();if(p.height!=target){p.height=target;normalStage.setLayoutParams(p);}
     }
     private void fullscreen(boolean enable,boolean rotateLandscape){
@@ -464,7 +494,7 @@ public final class VideoActivity extends Activity {
     private void updateNormalPlay(){
         if(normalPlay==null||player==null)return;
         ImageView icon=(ImageView)normalPlay.getChildAt(0);
-        icon.setImageResource((player.getPlayWhenReady()&&player.getPlaybackState()!=Player.STATE_ENDED)?R.drawable.ic_pause:R.drawable.ic_play);
+        style.motionIcon(icon,(player.getPlayWhenReady()&&player.getPlaybackState()!=Player.STATE_ENDED)?R.drawable.ic_pause:R.drawable.ic_play);
         icon.setColorFilter(style.onAccent);
         normalPlay.setContentDescription((player.getPlayWhenReady()&&player.getPlaybackState()!=Player.STATE_ENDED)?"Пауза":"Воспроизвести");
     }
@@ -475,8 +505,10 @@ public final class VideoActivity extends Activity {
         long position=Math.max(0,player.getCurrentPosition());
         long duration=Math.max(0,player.getDuration());
         if(!draggingProgress&&!gestureSeeking){
-            time.setText(MediaItem.clock(position)+" / "+MediaItem.clock(duration));
-            if(progress!=null)progress.setProgress(duration>0?(int)Math.min(1000,position*1000/duration):0);
+            Style.label(time,MediaItem.clock(position));
+            Style.label(remainingTime,"−"+MediaItem.clock(Math.max(0,duration-position)));
+            if(progress!=null){int value=VideoUiPolicy.progress(position,duration);if(progress.getProgress()!=value)progress.setProgress(value);
+                int buffered=VideoUiPolicy.progress(player.getBufferedPosition(),duration);if(progress.getSecondaryProgress()!=buffered)progress.setSecondaryProgress(buffered); }
         }
         updateNormalPlay();
     }
@@ -507,26 +539,27 @@ public final class VideoActivity extends Activity {
         feedback.setVisibility(player.getPlaybackState()==Player.STATE_BUFFERING?View.VISIBLE:View.GONE);
         uiListener=new Player.Listener(){
             @Override public void onPlaybackStateChanged(int state){
-                if(state==Player.STATE_READY){feedback.setVisibility(View.GONE);handler.removeCallbacks(frameTimeout);handler.postDelayed(frameTimeout,6500);}
+                if(state==Player.STATE_READY){feedback.setVisibility(View.GONE);handler.removeCallbacks(frameTimeout);handler.postDelayed(frameTimeout,15000);}
                 else if(state==Player.STATE_BUFFERING){feedback.setText("Загрузка видео…");feedback.setVisibility(View.VISIBLE);}
                 else if(state==Player.STATE_ENDED){feedback.setVisibility(View.GONE);}
-                refreshTime();
+                refreshTime();syncScreenOn();updateVideoDetails();
             }
-            @Override public void onIsPlayingChanged(boolean playing){if(playing&&!firstFrame){handler.removeCallbacks(frameTimeout);handler.postDelayed(frameTimeout,6500);}updateNormalPlay();}
-            @Override public void onPlayWhenReadyChanged(boolean play,int reason){updateNormalPlay();}
+            @Override public void onIsPlayingChanged(boolean playing){if(playing&&!firstFrame){handler.removeCallbacks(frameTimeout);handler.postDelayed(frameTimeout,15000);}updateNormalPlay();}
+            @Override public void onPlayWhenReadyChanged(boolean play,int reason){updateNormalPlay();syncScreenOn();}
             @Override public void onRenderedFirstFrame(){firstFrame=true;feedback.setVisibility(View.GONE);handler.removeCallbacks(frameTimeout);}
-            @Override public void onVideoSizeChanged(VideoSize size){normalStage.post(VideoActivity.this::resizePreview);}
+            @Override public void onVideoSizeChanged(VideoSize size){normalStage.post(VideoActivity.this::resizePreview);updateVideoDetails();}
+            @Override public void onTracksChanged(Tracks tracks){updateVideoDetails();}
             @Override public void onPlayerError(PlaybackException e){showError("Не удалось воспроизвести видео","Код ошибки: "+e.errorCode);}
         };
-        player.addListener(uiListener);playerView.setPlayer(player);resizePreview();refreshTime();
-        if(player.isPlaying()&&!firstFrame){handler.removeCallbacks(frameTimeout);handler.postDelayed(frameTimeout,6500);}
+        player.addListener(uiListener);playerView.setPlayer(player);resizePreview();refreshTime();updateVideoDetails();syncScreenOn();
+        if(player.isPlaying()&&!firstFrame){handler.removeCallbacks(frameTimeout);handler.postDelayed(frameTimeout,15000);}
         if(player.getPlayerError()!=null)showError("Не удалось воспроизвести видео","Код ошибки: "+player.getPlayerError().errorCode);
     }
     private void savePosition(){if(videoService!=null)videoService.savePosition();}
     private void detachPlayer(){
         handler.removeCallbacks(frameTimeout);
         if(player!=null){if(uiListener!=null)player.removeListener(uiListener);playerView.setPlayer(null);}
-        player=null;uiListener=null;
+        player=null;uiListener=null;syncScreenOn();
     }
     private void pickSpeed(){
         final int[] speeds={50,75,100,125,150,175,200};
@@ -563,7 +596,7 @@ public final class VideoActivity extends Activity {
         if(PlaybackPolicy.autoPip(player!=null&&player.getPlayWhenReady(),prefs.bool("pause_video_background",false),prefs.bool("video_auto_pip",false),isInPictureInPictureMode()))enterPip();}
     @Override protected void onPause(){savePosition();super.onPause();}
     @Override protected void onStop(){
-        handler.removeCallbacks(ticker);savePosition();
+        handler.removeCallbacks(ticker);savePosition();getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         boolean pip=isInPictureInPictureMode()||pipRequested;
         PlaybackPolicy.Exit decision=PlaybackPolicy.videoExit(isFinishing(),isChangingConfigurations(),pip,prefs.bool("pause_video_background",false));
         if(uri!=null)VideoPlaybackService.screenExit(uri.toString(),decision);
@@ -572,7 +605,7 @@ public final class VideoActivity extends Activity {
     }
     private void disconnect(){detachPlayer();if(bound){bound=false;unbindService(connection);}videoService=null;}
     @Override public void onPictureInPictureModeChanged(boolean inPip,Configuration cfg){
-        super.onPictureInPictureModeChanged(inPip,cfg);pipRequested=inPip;restoreBrightness();
+        super.onPictureInPictureModeChanged(inPip,cfg);pipRequested=inPip;restoreBrightness();syncScreenOn();
         immersiveHeader.setVisibility(inPip?View.GONE:View.VISIBLE);
         immersiveFitAction.setVisibility(inPip?View.GONE:View.VISIBLE);
         if(!inPip){savePosition();if(pipRestoreNormal&&fullscreen)fullscreen(false,false);}

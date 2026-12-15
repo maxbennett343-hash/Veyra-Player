@@ -1,6 +1,6 @@
-# Veyra Player 4.0 Beta (GitHub)
+# Veyra Player 4.1 Beta (GitHub)
 
-Сборка: вкладка Actions → Android APK → Artifacts. Текущий журнал изменений: [CHANGES_4_0_RU.md](docs/CHANGES_4_0_RU.md). Ниже сохранена документация предыдущих версий для истории.
+Сборка: вкладка Actions → Android APK → Artifacts. Текущий журнал изменений: [CHANGES_4_1_RU.md](docs/CHANGES_4_1_RU.md). Ниже сохранена документация предыдущих версий для истории.
 
 Veyra Player 3.4 — heart/layout/sound quality patch for Code on the Go
 

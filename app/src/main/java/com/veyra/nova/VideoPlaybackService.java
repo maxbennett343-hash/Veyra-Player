@@ -91,7 +91,8 @@ public final class VideoPlaybackService extends Service {
         if(initial==PlaybackPolicy.Exit.STOP){stopPlayback();return null;}
         int token=++generation;loadCover(raw,token);
         try{
-            player=new ExoPlayer.Builder(this).build();
+            androidx.media3.exoplayer.DefaultRenderersFactory renderers=new androidx.media3.exoplayer.DefaultRenderersFactory(this).setEnableDecoderFallback(true);
+            player=new ExoPlayer.Builder(this,renderers).setSeekBackIncrementMs(10000).setSeekForwardIncrementMs(10000).build();
             player.setAudioAttributes(new androidx.media3.common.AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),true);
             player.setHandleAudioBecomingNoisy(true);player.setWakeMode(C.WAKE_MODE_LOCAL);
             player.addListener(new Player.Listener(){

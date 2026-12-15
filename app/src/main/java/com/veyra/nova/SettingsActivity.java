@@ -35,18 +35,20 @@ public class SettingsActivity extends Activity {
         tabs.setPadding(s.dp(8),s.dp(4),s.dp(8),s.dp(4));
         tabs.setBackground(s.shape(s.card,20));
         String[] sections={"Вид","Плеер","Файлы","О Veyra"};
-        int[] icons={R.drawable.ic_settings,R.drawable.ic_music,R.drawable.ic_playlist,R.drawable.ic_info};
+        int[] icons={R.drawable.ic_appearance,R.drawable.ic_sliders,R.drawable.ic_folder,R.drawable.ic_info};
         for(int i=0;i<sections.length;i++){
             final int target=i;
             boolean selected=i==page;
             LinearLayout tab=s.vertical();tab.setGravity(Gravity.CENTER);
             tab.setMinimumHeight(s.dp(68));
-            tab.setBackground(s.touch(selected?s.solid(s.accent,16):s.shape(android.graphics.Color.TRANSPARENT,16)));
+            tab.setBackground(s.flatRipple(16));
             ImageView glyph=new ImageView(this);glyph.setImageResource(icons[i]);
             glyph.setColorFilter(selected?s.onAccent:s.sub);
-            tab.addView(glyph,new LinearLayout.LayoutParams(s.dp(28),s.dp(28)));
+            FrameLayout marker=new FrameLayout(this);marker.setBackground(selected?s.solid(s.accent,18):s.shape(android.graphics.Color.TRANSPARENT,18));
+            marker.addView(glyph,new FrameLayout.LayoutParams(s.dp(30),s.dp(30),Gravity.CENTER));
+            tab.addView(marker,new LinearLayout.LayoutParams(s.dp(52),s.dp(38)));
             TextView label=s.text(sections[i],11,true);label.setGravity(Gravity.CENTER);
-            label.setTextColor(selected?s.onAccent:s.sub);
+            label.setTextColor(selected?s.accent:s.sub);
             label.setMaxLines(1);tab.addView(label,s.wide(0));
             tab.setContentDescription("Настройки: "+sections[i]);tab.setSelected(selected);
             tab.setFocusable(true);s.pressMotion(tab);
@@ -135,7 +137,7 @@ public class SettingsActivity extends Activity {
                 .setPositiveButton("Вернуть",(d,w)->{pref.resetHidden();render();}).show());
             body.addView(restore,s.wide(10));
         }else{
-            heading("Veyra Player 4.0 Beta");
+            heading("Veyra Player 4.1 Beta");
             LinearLayout about=s.panel(20);
             about.addView(s.text("Veyra Player",22,true),s.wide(5));
             about.addView(s.muted("Только локальные файлы. Без рекламы, подписок и аналитики.",14));

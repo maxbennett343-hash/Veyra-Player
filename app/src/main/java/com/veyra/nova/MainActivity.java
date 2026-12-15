@@ -128,7 +128,7 @@ public class MainActivity extends Activity {
         ImageView glyph=new ImageView(this);
         glyph.setImageResource(drawable);
         glyph.setColorFilter(active?s.accent:s.sub);
-        indicator.addView(glyph,new FrameLayout.LayoutParams(s.dp(30),s.dp(30),Gravity.CENTER));
+        indicator.addView(glyph,new FrameLayout.LayoutParams(s.dp(31),s.dp(31),Gravity.CENTER));
         cell.addView(indicator,new LinearLayout.LayoutParams(s.dp(52),s.dp(38)));
         TextView caption=s.text(label,11,active);caption.setGravity(Gravity.CENTER);caption.setMaxLines(1);caption.setEllipsize(TextUtils.TruncateAt.END);
         caption.setTextColor(active?s.accent:s.sub);

@@ -251,12 +251,12 @@ public final class VideoActivity extends Activity {
         FrameLayout forward10=icon(R.drawable.ic_forward10,48,()->seek(10000));
         forward10.setContentDescription("На 10 секунд вперёд");
         transport.addView(forward10,new LinearLayout.LayoutParams(style.dp(48),style.dp(48)));
-        playbackRow.addView(transport,new FrameLayout.LayoutParams(-2,style.dp(56),Gravity.CENTER));
+        playbackRow.addView(transport,new FrameLayout.LayoutParams(-2,style.dp(72),Gravity.CENTER));
         FrameLayout full=icon(R.drawable.ic_fullscreen,48,()->fullscreen(true,true));
         full.setContentDescription("Развернуть видео на весь экран");
         FrameLayout.LayoutParams fullLp=new FrameLayout.LayoutParams(style.dp(48),style.dp(48),Gravity.END|Gravity.CENTER_VERTICAL);
         playbackRow.addView(full,fullLp);
-        body.addView(playbackRow,new LinearLayout.LayoutParams(-1,style.dp(58)));
+        body.addView(playbackRow,new LinearLayout.LayoutParams(-1,style.dp(74)));
         style.gap(body,10);
 
         LinearLayout tools=style.horizontal();

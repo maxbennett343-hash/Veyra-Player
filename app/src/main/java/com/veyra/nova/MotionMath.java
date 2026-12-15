@@ -24,6 +24,9 @@ final class MotionMath {
         double b=Math.sin(phase*2-index*0.19);
         return (float)(0.18+0.82*Math.min(1.0,Math.abs(a*0.74+b*0.26)));
     }
+    static int transportMain(int availableDp){return availableDp>=280?88:availableDp>=240?76:64;}
+    static int transportSkip(int availableDp){return availableDp>=280?68:availableDp>=240?60:48;}
+    static int transportSpacing(int availableDp){return availableDp>=280?16:availableDp>=240?10:6;}
     static int mainControl(int availableDp){return availableDp>=300?68:availableDp>=276?60:56;}
     static int sideControl(int availableDp){
         return Math.max(28,Math.min(50,(availableDp-mainControl(availableDp)-26)/4));

@@ -3,7 +3,7 @@ Modern offline media player for Android. Customizable interface, music and video
 
 ## Current development / Текущая разработка
 
-Veyra Player 3.5 Beta is based on the verified 3.4 Beta source archive. The unpacked Android project is now in the repository. See the [Russian change log](docs/CHANGES_3_5_GITHUB_RU.md) and [GitHub Actions](https://github.com/maxbennett343-hash/Veyra-Player/actions) for debug APK builds. The previous archives remain available for reference.
+Veyra Player 3.6 Beta redesigns the library, settings and playback controls on the verified 3.4-based source tree. The unpacked Android project is now in the repository. See the [Russian change log](docs/CHANGES_3_6_INTERFACE_RU.md) and [GitHub Actions](https://github.com/maxbennett343-hash/Veyra-Player/actions) for debug APK builds. The previous archives remain available for reference.
 
 Текущая разработка ведётся на базе проверенных исходников версии 3.4 Beta. Проект теперь распакован в репозитории. Журнал изменений и сборки доступны по ссылкам выше. Новая версия пока находится на этапе тестирования.
 
@@ -21,7 +21,7 @@ You can help with:
 
 Participation is voluntary. If you have an idea or encounter a bug, open an [Issue](https://github.com/maxbennett343-hash/Veyra-Player/issues). To propose code changes, fork the repository and submit a [Pull Request](https://github.com/maxbennett343-hash/Veyra-Player/pulls).
 
-The current source code is available in the ZIP archive in this repository. You are welcome to study, modify and distribute your own versions in accordance with the [GNU GPL v3.0 license](LICENSE).
+The current source code is available directly in the app directory of this repository. You are welcome to study, modify and distribute your own versions in accordance with the [GNU GPL v3.0 license](LICENSE).
 
 The official project welcomes community contributions. Thank you for your interest in Veyra Player!
 
@@ -39,6 +39,6 @@ Veyra Player — медиаплеер для Android с открытым исх�
 
 Участие добровольное. Предлагайте идеи и сообщайте об ошибках в разделе [Issues](https://github.com/maxbennett343-hash/Veyra-Player/issues). Для предложения изменений кода создайте копию репозитория (Fork) и отправьте [Pull Request](https://github.com/maxbennett343-hash/Veyra-Player/pulls).
 
-Текущие исходники доступны в ZIP-архиве в репозитории. Вы можете изучать код, модифицировать приложение и распространять собственные версии с соблюдением условий [GNU GPL v3.0](LICENSE).
+Текущие исходники доступны непосредственно в папке app репозитория. Вы можете изучать код, модифицировать приложение и распространять собственные версии с соблюдением условий [GNU GPL v3.0](LICENSE).
 
 Будем рады вашей помощи и предложениям!

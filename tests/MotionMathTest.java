@@ -13,6 +13,7 @@ public final class MotionMathTest {
         for(int w=240;w<=1000;w++){
             int side=MotionMath.sideControl(w),main=MotionMath.mainControl(w);
             check(side>=28&&side<=50);check(main+4*side+26<=w);
+            check(MotionMath.transportMain(w)+2*MotionMath.transportSkip(w)+2*MotionMath.transportSpacing(w)+8<=w);
         }
         for(int i=0;i<36;i++){
             float env=MotionMath.envelope(i,36);

@@ -64,11 +64,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/Veyra_Player_3.5_Beta-debug.apk
-          (cd dist && sha256sum Veyra_Player_3.5_Beta-debug.apk > SHA256SUMS.txt)
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Veyra_Player_3.6_Beta-debug.apk
+          (cd dist && sha256sum Veyra_Player_3.6_Beta-debug.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: Veyra-Player-3.5-Beta-debug-APK
+          name: Veyra-Player-3.6-Beta-debug-APK
           path: dist/
           if-no-files-found: error
           retention-days: 30

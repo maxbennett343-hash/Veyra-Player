@@ -144,14 +144,15 @@ public final class PlayerActivity extends Activity {
 
         // A wide, three-button transport makes play/skip easier to reach.
         LinearLayout controls=s.horizontal();controls.setGravity(Gravity.CENTER);
-        int mainSize=screenDp<340?76:88,skip=screenDp<340?60:68;
+        int available=screenDp-2*insetDp;
+        int mainSize=MotionMath.transportMain(available),skip=MotionMath.transportSkip(available);
         control(controls,R.drawable.ic_previous,skip,false,"Предыдущая композиция",()->PlaybackService.send(this,PlaybackService.PREV));
         playBox=s.iconCircle(R.drawable.ic_play,mainSize,true);
         playBox.setContentDescription("Воспроизвести или приостановить");
         playBox.setOnClickListener(v->PlaybackService.send(this,PlaybackService.TOGGLE));
         play=new TextView(this);play.setVisibility(View.GONE);
         LinearLayout.LayoutParams pLp=new LinearLayout.LayoutParams(s.dp(mainSize),s.dp(mainSize));
-        pLp.leftMargin=s.dp(16);pLp.rightMargin=s.dp(16);controls.addView(playBox,pLp);
+        pLp.leftMargin=s.dp(MotionMath.transportSpacing(available));pLp.rightMargin=s.dp(MotionMath.transportSpacing(available));controls.addView(playBox,pLp);
         control(controls,R.drawable.ic_next,skip,false,"Следующая композиция",()->PlaybackService.send(this,PlaybackService.NEXT));
         content.addView(controls,s.wide(16));
 
@@ -177,7 +178,7 @@ public final class PlayerActivity extends Activity {
         box.setBackground(s.touch(s.shape(s.card,14)));box.setFocusable(true);box.setOnClickListener(v->click.run());s.pressMotion(box);
         ImageView glyph=new ImageView(this);glyph.setImageResource(icon);glyph.setColorFilter(s.accent);
         box.addView(glyph,new LinearLayout.LayoutParams(s.dp(29),s.dp(29)));
-        TextView caption=s.text(label,12,true);caption.setGravity(Gravity.CENTER);caption.setMaxLines(2);box.addView(caption,s.wide(0));
+        TextView caption=s.text(label,12,true);caption.setGravity(Gravity.CENTER);caption.setMaxLines(2);caption.setEllipsize(TextUtils.TruncateAt.END);box.addView(caption,s.wide(0));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,s.dp(72),1);lp.leftMargin=s.dp(3);lp.rightMargin=s.dp(3);row.addView(box,lp);return caption;
     }
     private FrameLayout control(LinearLayout row,int icon,int diameter,boolean primary,String hint,Runnable click){

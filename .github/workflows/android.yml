@@ -4,80 +4,38 @@ on:
   push:
     branches: [main]
     paths:
-      - 'Veyra_Player_3.6_Beta_Source.zip'
       - 'app/**'
       - 'gradle/**'
       - 'build.gradle'
       - 'settings.gradle'
       - 'gradle.properties'
       - 'tests/**'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'tests/**'
+      - '.github/workflows/android.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: veyra-android-main
-  cancel-in-progress: false
+  group: veyra-android-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  import-source:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    outputs:
-      source_sha: ${{ steps.source.outputs.sha }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Import source archive if needed
-        id: source
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ ! -f app/build.gradle ]; then
-            test -f Veyra_Player_3.6_Beta_Source.zip || { echo "Upload Veyra_Player_3.6_Beta_Source.zip first."; exit 1; }
-            python3 - <<'PY'
-          import zipfile
-          from pathlib import Path, PurePosixPath
-          archive = Path("Veyra_Player_3.6_Beta_Source.zip")
-          allowed_dirs = {"app", "gradle", "docs", "tests"}
-          allowed_files = {"build.gradle", "settings.gradle", "gradle.properties", "README_RU.md"}
-          with zipfile.ZipFile(archive) as z:
-              if z.testzip() is not None:
-                  raise ValueError("Corrupt archive")
-              if sum(i.file_size for i in z.infolist()) > 100 * 1024 * 1024:
-                  raise ValueError("Archive too large")
-              for item in z.infolist():
-                  p = PurePosixPath(item.filename)
-                  if p.is_absolute() or ".." in p.parts or not p.parts or "\\" in item.filename:
-                      raise ValueError("Unsafe path")
-                  if item.is_dir():
-                      continue
-                  if not ((len(p.parts) > 1 and p.parts[0] in allowed_dirs) or (len(p.parts) == 1 and p.name in allowed_files)):
-                      raise ValueError("Unexpected path: " + str(p))
-                  if any(part in {"build", ".gradle", ".git", ".idea"} for part in p.parts) or p.suffix.lower() in {".apk", ".aab", ".jks", ".keystore"}:
-                      raise ValueError("Generated or private file: " + str(p))
-                  target = Path(*p.parts)
-                  target.parent.mkdir(parents=True, exist_ok=True)
-                  target.write_bytes(z.read(item))
-          PY
-            test -f app/build.gradle && test -f settings.gradle && test -f build.gradle
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add app gradle docs tests build.gradle settings.gradle gradle.properties README_RU.md
-            git commit -m "Import Veyra Player 3.6 Beta Android source"
-            git push origin HEAD:main
-          fi
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
   build:
-    needs: import-source
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.import-source.outputs.source_sha }}
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -104,11 +62,21 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/Veyra_Player-debug.apk
-          (cd dist && sha256sum Veyra_Player-debug.apk > SHA256SUMS.txt)
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Veyra_Player_3.5_Beta-debug.apk
+          (cd dist && sha256sum Veyra_Player_3.5_Beta-debug.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: Veyra-Player-debug-APK
+          name: Veyra-Player-3.5-Beta-debug-APK
           path: dist/
           if-no-files-found: error
+          retention-days: 30
+      - name: Android lint
+        run: gradle --no-daemon --stacktrace :app:lintDebug
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-lint-report
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
           retention-days: 30

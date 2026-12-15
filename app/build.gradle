@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.veyra.nova'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.veyra.player.nova'
+        minSdk 26
+        targetSdk 35
+        versionCode 350
+        versionName '3.5.0-beta.1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
+// Media3 plays a wider range of video containers than the platform VideoView.
+// Libraries download once at the first online Gradle sync in Code on the Go.
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.9.3'
+    implementation 'androidx.media3:media3-ui:1.9.3'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.8.7'
+}
+

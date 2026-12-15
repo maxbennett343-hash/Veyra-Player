@@ -1,0 +1,8 @@
+Veyra Player 3.2 Beta 2
+PASS: 125 assertions (queue model)
+PASS: 1021 assertions (queue editing)
+PASS: 36 assertions (background/PiP policy)
+PASS: 17 assertions (video resume method with test doubles)
+PASS: 20 Java source files parsed
+PASS: 34 XML documents parsed
+Full Android build/device testing: not performed.

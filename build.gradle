@@ -1,0 +1,5 @@
+// Java-only Android project. No Kotlin plugin or external runtime libraries.
+// Reproducible GitHub Actions build: AGP 8.13.2 / Gradle 8.13 / JDK 17.
+plugins {
+    id 'com.android.application' version '8.13.2' apply false
+}
